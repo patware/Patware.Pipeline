@@ -75,6 +75,11 @@ internal sealed class PipelineGraphBuilder(PipelineDefinition definition) : IPip
                 {
                     ValidateOutput(input, job, index);
                 }
+
+                if (step.Poll?.StartCondition is { } start)
+                {
+                    ValidateOutput(start.Source, job, index);
+                }
             }
         }
 
@@ -306,6 +311,22 @@ internal sealed class PipelineGraphBuilder(PipelineDefinition definition) : IPip
         private ImmutableArray<OutputReference> _inputs = [];
 
         private bool _bound;
+        private bool _hasPollStart;
+        private DateTimeOffset? _notBefore;
+        private PollStartCondition? _pollStart;
+
+        public void SetPollStart(DateTimeOffset? timestamp, PollStartCondition? condition)
+        {
+            EnsureOpen();
+            if (_hasPollStart)
+            {
+                throw new InvalidOperationException("A poll start time is already configured.");
+            }
+
+            _hasPollStart = true;
+            _notBefore = timestamp;
+            _pollStart = condition;
+        }
 
         public void Bind(params OutputReference[] inputs)
         {
@@ -374,7 +395,11 @@ internal sealed class PipelineGraphBuilder(PipelineDefinition definition) : IPip
                 StepKind.Poll,
                 call,
                 outputType: null,
-                new PollSettings(every, timeout));
+                new PollSettings(every, timeout)
+                {
+                    NotBefore = _notBefore,
+                    StartCondition = _pollStart
+                });
 
             return job;
         }
@@ -563,6 +588,20 @@ internal sealed class PipelineGraphBuilder(PipelineDefinition definition) : IPip
         StepRegistration registration) : IPollBuilder<TStep>
         where TStep : class
     {
+        public IPollBuilder<TStep> NotBefore(DateTimeOffset timestamp)
+        {
+            registration.SetPollStart(timestamp, null);
+            return this;
+        }
+
+        public IPollBuilder<TStep> NotBefore<TOutput>(StepOutput<TOutput> source, Expression<Func<TOutput, DateTimeOffset?>> selector)
+        {
+            ArgumentNullException.ThrowIfNull(selector);
+            ArgumentExpressionValidator.ValidateValueSelector(selector);
+            registration.SetPollStart(null, new PollStartCondition(registration.Reference(source), selector));
+            return this;
+        }
+
         public IJobBuilder Check(
             Expression<Func<TStep, CancellationToken, Task<bool>>> call,
             TimeSpan every,

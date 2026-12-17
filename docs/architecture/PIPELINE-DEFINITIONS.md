@@ -8,6 +8,8 @@ Use unique nonblank job IDs and unique step IDs within each job. Complete every 
 
 `StepOutput<T>` is a reference, not an executed value. `Using` accepts outputs from an earlier step in the same job or a producer in an ancestor job. Cross-builder references fail. A condition must consume an ancestor output because its own job has not started.
 
+Polling supports `.NotBefore(timestamp)` or `.NotBefore(output, value => value.FirstCheckAt)`. The selector returns a nullable `DateTimeOffset` and follows the same output ordering rules as `Using`. The time is resolved when the poll becomes eligible. Future times are persisted in `NextAttemptAt`; the timeout begins with the first attempt. Null or past times allow an immediate check.
+
 ## Expressions and binding
 
 Invocations are direct instance-method calls on the service parameter, ending with the supplied cancellation token. Commands return `Task`, producers `Task<T>`, and polls `Task<bool>`.

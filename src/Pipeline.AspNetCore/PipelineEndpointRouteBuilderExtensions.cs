@@ -48,6 +48,7 @@ public static class PipelineEndpointRouteBuilderExtensions
         group.MapGet("/runs", ListAsync);
         group.MapGet("/runs/{runId:guid}/execution", GetExecutionAsync);
         group.MapPost("/runs/{runId:guid}/retry", RetryAsync);
+        group.MapPost("/runs/{runId:guid}/start-job", StartJobAsync);
 
         return group;
     }
@@ -105,6 +106,19 @@ public static class PipelineEndpointRouteBuilderExtensions
         }
 
         return Results.StatusCode(StatusCodes.Status202Accepted);
+    }
+
+    private static async Task<IResult> StartJobAsync(Guid runId, StartJobRequest request,
+        IPipelineMonitor monitor, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.JobId))
+        {
+            return Results.BadRequest();
+        }
+
+        return await monitor.StartJobNowAsync(runId, request.JobId, cancellationToken)
+            ? Results.StatusCode(StatusCodes.Status202Accepted)
+            : Results.Conflict();
     }
 
     private static async ValueTask<object?> HandleRequestAsync(

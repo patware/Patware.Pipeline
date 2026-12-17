@@ -22,7 +22,7 @@ Requires **.NET 10**. Package version `0.3.0` is a pre-1.0 release; the public A
 Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Runtime --version 0.4.0
+dotnet add package Patware.Pipeline.Runtime --version 0.5.0
 ```
 
 The NuGet package name is `Patware.Pipeline.Runtime`; the runtime namespace is `Pipeline.Runtime`.
@@ -126,6 +126,12 @@ return run.Id;
 Derive from `PipelineWorkflow<TInput>` and implement `Configure(IPipelineBuilder, TInput)` to describe jobs, steps, conditions and polling. Register the workflow with `AddPipelineWorkflow<TWorkflow>()` and register its step services in DI. Use `PipelineWorkflow<TInput, TSettings>` when settings must be captured at submission and reused on restoration. Override `CreateSettings` and the three-argument `Configure` in that case.
 
 See the [employee provisioning workflow](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Pipelines/AssignLineEmployeeDefinition.cs) for a complete example. Its consumer is in [MyPipelines](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Services/MyPipelines.cs).
+
+### Schedule the first poll
+
+Use `.NotBefore(timestamp)` before `.Check(...)` to defer the first check. When the time comes from a producer, use `.NotBefore(preparationStep, result => result.FirstCheckAt)`. The producer must precede the poll in the same job or an ancestor job. A null or past timestamp allows an immediate check.
+
+The runtime saves the waiting timestamp and releases the worker. The timeout starts with the first check; `every` controls subsequent unsuccessful checks. Hangfire schedules a coordination wake-up for the saved time.
 
 Keep older workflow versions registered while stored runs reference them. Preserve their job and step IDs and input contracts. The lower-level `PipelineRequest` and `IPipelineDefinitionRegistration` APIs remain available for custom restoration.
 

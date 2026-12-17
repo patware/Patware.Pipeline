@@ -8,6 +8,12 @@ namespace Pipeline.Core;
 /// </summary>
 public static class ArgumentExpressionValidator
 {
+    /// <summary>Validates a selector over a producer output using supported value expressions.</summary>
+    public static void ValidateValueSelector(LambdaExpression selector)
+    {
+        ValidateValue(selector.Body, selector.Parameters.ToHashSet());
+    }
+
     /// <summary>
     /// Validates business arguments using declared outputs, constants, captured instance fields or properties, and built-in conversions.
     /// </summary>

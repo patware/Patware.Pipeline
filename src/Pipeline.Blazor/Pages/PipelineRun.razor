@@ -143,7 +143,11 @@ else
             </div>
         </section>
 
-        <PipelineJobCards @key="RunId" Jobs="jobs" Steps="steps"/>
+        @if (_startJobError is not null)
+        {
+            <p class="text-danger" role="alert">@_startJobError</p>
+        }
+        <PipelineJobCards @key="RunId" Jobs="jobs" Steps="steps" StartJob="StartJobAsync" StartingJobId="@_startingJob" />
 
         @* Log card. *@
         <section id="run-logs"
@@ -244,6 +248,8 @@ else
 
     private bool _retrying;
     private string? _retryError;
+    private string? _startingJob;
+    private string? _startJobError;
 
     private string? LogSelectionError
     {
@@ -372,6 +378,34 @@ else
 
 
 
+
+    private async Task StartJobAsync(PipelineJobView job)
+    {
+        if (_startingJob is not null || job.RunId != RunId)
+        {
+            return;
+        }
+
+        _startingJob = job.JobId;
+        _startJobError = null;
+        try
+        {
+            if (!await Monitor.StartJobNowAsync(job.RunId, job.JobId))
+            {
+                _startJobError = "The job is no longer scheduled.";
+            }
+
+            await ReloadAsync(CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            _startJobError = "Could not start the job. Refresh the run and try again.";
+        }
+        finally
+        {
+            _startingJob = null;
+        }
+    }
 
     private async Task RetryAsync()
     {

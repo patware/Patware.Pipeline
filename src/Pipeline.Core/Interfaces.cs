@@ -217,6 +217,12 @@ public interface IBoundStepBuilder<TStep, TFirst, TSecond>
 public interface IPollBuilder<TStep>
     where TStep : class
 {
+    /// <summary>Schedules the first check at or after the supplied timestamp.</summary>
+    IPollBuilder<TStep> NotBefore(DateTimeOffset timestamp);
+
+    /// <summary>Schedules the first check using a previously produced output. A null time checks immediately.</summary>
+    IPollBuilder<TStep> NotBefore<TOutput>(StepOutput<TOutput> source, Expression<Func<TOutput, DateTimeOffset?>> selector);
+
     /// <summary>
     /// Completes a polling step that succeeds on true and reschedules false results until its deadline.
     /// </summary>

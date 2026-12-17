@@ -3,18 +3,18 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var cache = builder.AddRedis("cache");
 
-var sqlServer = builder
-    .AddSqlServer("AspireApp1Sql")
-    .WithDbGate();
-
-var hangfireDb = sqlServer.AddDatabase("hangfire");
-
-var apiService = builder //.AddProject<Projects.AspireApp1_ApiService>("apiservice")
+var apiService = builder
     .AddDotnetProject("apiservice", "../AspireApp1.ApiService/AspireApp1.ApiService.csproj")
     .WithHttpHealthCheck("/health");
 
-builder //.AddProject<Projects.AspireApp1_Web>("webfrontend")
-    .AddDotnetProject("webfrontend", "../AspireApp1.Web/AspireApp1.Web.csproj")
+if (bool.TryParse(builder.Configuration["Pipeline:UseSqlServer"], out var useSqlServer) && useSqlServer)
+{
+    var sql = builder.AddSqlServer("AspireApp1Sql").WithDbGate();
+    var pipeline = sql.AddDatabase("Pipeline");
+    apiService.WithReference(pipeline).WaitFor(pipeline);
+}
+
+builder.AddDotnetProject("webfrontend", "../AspireApp1.Web/AspireApp1.Web.csproj")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health")
     .WithReference(cache)

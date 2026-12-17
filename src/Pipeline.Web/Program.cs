@@ -58,12 +58,14 @@ builder.Services.AddSingleton<DirectorySimulator>();
 builder.Services.AddSingleton<IActiveDirectory>(services => services.GetRequiredService<DirectorySimulator>());
 builder.Services.AddSingleton<IMsGraph>(services => services.GetRequiredService<DirectorySimulator>());
 builder.Services.AddSingleton<IMsTeams>(services => services.GetRequiredService<DirectorySimulator>());
+builder.Services.AddSingleton<IDirectorySyncSchedule>(services => services.GetRequiredService<DirectorySimulator>());
 
 builder.Services.AddScoped<Pipeline.Web.Services.IMyPipelines, Pipeline.Web.Services.MyPipelines>();
 
 builder.Services.AddScoped<IPipelineRunEventHandler, PipelineRunNotificationHandler>();
 
 builder.Services.AddPipelineWorkflow<AssignLineEmployeeDefinition>();
+builder.Services.AddPipelineWorkflow<AssignLineEmployeeDefinitionV1>();
 
 builder.Services.AddTransient<Pipeline.Web.Pipelines.Actions.PrepareEmployee>();
 

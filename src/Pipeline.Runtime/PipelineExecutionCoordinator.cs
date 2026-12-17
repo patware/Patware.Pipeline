@@ -427,6 +427,40 @@ public sealed class PipelineExecutionCoordinator(
                 continue;
             }
 
+            // Resolve the first check's schedule only when the step becomes eligible.
+            // Waiting state persists the timestamp for both workers and Hangfire.
+            if (nextDefinition.Poll is { } pollSettings &&
+                next.Status != StepExecutionStatus.Waiting && next.StartedAt is null)
+            {
+                DateTimeOffset? earliest;
+                try
+                {
+                    earliest = pollSettings.StartCondition is { } start
+                        ? EvaluatePollStart(start, snapshot)
+                        : pollSettings.NotBefore;
+                }
+                catch (Exception exception)
+                {
+                    return await SaveAsync(ReplaceStep(snapshot, next with
+                    {
+                        Status = StepExecutionStatus.Failed,
+                        FinishedAt = now,
+                        Error = $"Could not resolve poll start: {exception.Message}"
+                    }), $"Step '{job.JobId}/{next.StepId}' could not resolve its poll start.",
+                        cancellationToken, jobId: job.JobId, stepId: next.StepId);
+                }
+
+                if (earliest > now)
+                {
+                    return await SaveAsync(ReplaceStep(snapshot, next with
+                    {
+                        Status = StepExecutionStatus.Waiting,
+                        NextAttemptAt = earliest.Value.ToUniversalTime()
+                    }), $"Step '{job.JobId}/{next.StepId}' is waiting until {earliest:O}.",
+                        cancellationToken, jobId: job.JobId, stepId: next.StepId);
+                }
+            }
+
             if (selectStep is not null)
             {
                 selectStep(new PipelineStepWorkItem(
@@ -485,6 +519,21 @@ public sealed class PipelineExecutionCoordinator(
         }
 
         return false;
+    }
+
+    private static DateTimeOffset? EvaluatePollStart(PollStartCondition condition, PipelineExecutionSnapshot snapshot)
+    {
+        var source = snapshot.Steps.Single(step =>
+            step.JobId == condition.Source.JobId && step.StepId == condition.Source.StepId);
+
+        if (source.Status != StepExecutionStatus.Succeeded || !source.HasOutput || source.OutputJson is null)
+        {
+            throw new InvalidOperationException("The poll start producer output is unavailable.");
+        }
+
+        ArgumentExpressionValidator.ValidateValueSelector(condition.Selector);
+        var output = JsonSerializer.Deserialize(source.OutputJson, condition.Source.ValueType);
+        return condition.Selector.Compile().DynamicInvoke(output) is DateTimeOffset time ? time : null;
     }
 
     private static bool EvaluateCondition(

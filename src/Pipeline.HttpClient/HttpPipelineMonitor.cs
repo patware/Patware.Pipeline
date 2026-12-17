@@ -33,6 +33,21 @@ internal sealed class HttpPipelineMonitor : IPipelineMonitor
     }
 
     /// <inheritdoc />
+    public async Task<bool> StartJobNowAsync(Guid runId, string jobId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(jobId);
+        using var response = await _httpClient.PostAsJsonAsync(
+            $"{RunsPath}/{runId:D}/start-job", new StartJobRequest(jobId), JsonOptions, cancellationToken);
+        if (response.StatusCode == HttpStatusCode.Conflict)
+        {
+            return false;
+        }
+
+        EnsureStatus(response, HttpStatusCode.Accepted);
+        return true;
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<PipelineRunSummaryView>> GetRunsAsync(
         int skip = 0,
         int take = 50,

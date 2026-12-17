@@ -15,6 +15,29 @@ public class GraphBuilderTests
         Task<bool> Check(string value, CancellationToken token);
     }
 
+    public sealed record Schedule(DateTimeOffset FirstCheckAt);
+
+    public interface IScheduleStep
+    {
+        Task<Schedule> Produce(CancellationToken token);
+    }
+
+    [TestMethod]
+    public void Poll_start_requires_an_earlier_or_ancestor_output_and_cannot_be_set_twice()
+    {
+        var builder = Builder();
+        var producer = builder.AddJob("producer");
+        var output = producer.Step<IScheduleStep>("schedule").Produces((s, ct) => s.Produce(ct));
+        var poll = builder.AddJob("consumer").Poll<ISteps>("check").NotBefore(output, x => x.FirstCheckAt);
+        poll.Invoking(x => x.NotBefore(DateTimeOffset.UtcNow)).Should().Throw<InvalidOperationException>();
+        poll.Check((s, ct) => s.Check("x", ct), TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1));
+        builder.Invoking(x => x.Build()).Should().Throw<InvalidOperationException>().WithMessage("*must depend*");
+
+        var other = Builder().AddJob("other").Poll<ISteps>("check");
+        other.Invoking(x => x.NotBefore(output, y => y.FirstCheckAt)).Should().Throw<InvalidOperationException>().WithMessage("*another*");
+        other.Invoking(x => x.NotBefore(output, y => DateTimeOffset.UtcNow)).Should().Throw<InvalidOperationException>();
+    }
+
     [TestMethod]
     public void Build_preserves_order_bindings_dependencies_and_poll_settings()
     {
