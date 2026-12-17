@@ -24,6 +24,14 @@ public sealed class PipelineRuntime(
     PipelineOperationGate operationGate,
     PipelineRunEventQueue events) : IPipelineRuntime
 {
+    /// <inheritdoc />
+    public async Task<bool> StartJobNowAsync(Guid runId, string jobId, CancellationToken cancellationToken = default)
+    {
+        await using var scope = scopeFactory.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<PipelineScheduledJobService>()
+            .StartNowAsync(runId, jobId, cancellationToken);
+    }
+
     private int _runnerStarted;
 
     /// <summary>

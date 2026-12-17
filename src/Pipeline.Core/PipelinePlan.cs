@@ -83,7 +83,17 @@ public enum StepKind
 /// <param name="Timeout">The positive total polling timeout, measured from the first attempt.</param>
 public sealed record PollSettings(
     TimeSpan Every,
-    TimeSpan Timeout);
+    TimeSpan Timeout)
+{
+    /// <summary>Gets the earliest time for the first check, when specified.</summary>
+    public DateTimeOffset? NotBefore { get; init; }
+
+    /// <summary>Gets a time selected from a previously produced output, when specified.</summary>
+    public PollStartCondition? StartCondition { get; init; }
+}
+
+/// <summary>Describes the output and selector used to schedule the first poll.</summary>
+public sealed record PollStartCondition(OutputReference Source, LambdaExpression Selector);
 
 /// <summary>
 /// Describes a service invocation, its declared input outputs, and its execution mode.

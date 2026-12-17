@@ -14,6 +14,71 @@ public class LiveComponentTests
     public Microsoft.VisualStudio.TestTools.UnitTesting.TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
+    public async Task Scheduled_job_shows_start_time_and_countdown_until_status_changes()
+    {
+        var now = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(now);
+        await using var context = new BunitContext();
+        context.Services.AddSingleton(clock);
+        var id = Guid.NewGuid();
+        var job = new PipelineJobView { RunId = id, JobId = "sync", Status = JobExecutionStatus.Running, StartedAt = now };
+        var step = new PipelineStepView
+        {
+            RunId = id, JobId = "sync", StepId = "check", Status = StepExecutionStatus.Waiting,
+            NextAttemptAt = now.AddMinutes(4).AddSeconds(20)
+        };
+        var cards = context.Render<PipelineJobCards>(parameters => parameters
+            .Add(x => x.Jobs, [job]).Add(x => x.Steps, [step]));
+        var card = cards.Find(".job-card");
+        card.TextContent.Should().Contain("Scheduled").And.Contain("Scheduled for").And.Contain("in 4m 20s");
+        card.ClassList.Should().Contain("job-scheduled");
+        card.QuerySelector("time[datetime='" + step.NextAttemptAt!.Value.ToString("O") + "']").Should().NotBeNull();
+
+        clock.GetUtcNow().Returns(now.AddMinutes(5));
+        cards.Render();
+        cards.Find(".job-card").TextContent.Should().Contain("due now");
+        cards.Render(parameters => parameters.Add(x => x.Steps, [step with { Status = StepExecutionStatus.Running }]));
+        cards.Find(".job-card").TextContent.Should().Contain("Running").And.NotContain("Scheduled for");
+    }
+
+    [TestMethod]
+    public async Task Start_now_button_requests_the_scheduled_job()
+    {
+        var now = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(now);
+        await using var context = new BunitContext();
+        context.Services.AddSingleton(clock);
+        var id = Guid.NewGuid();
+        var job = new PipelineJobView { RunId = id, JobId = "sync", Status = JobExecutionStatus.Running };
+        PipelineJobView? requested = null;
+        var cards = context.Render<PipelineJobCards>(parameters => parameters
+            .Add(x => x.Jobs, [job])
+            .Add(x => x.Steps, [new() { RunId = id, JobId = "sync", StepId = "check", Status = StepExecutionStatus.Waiting,
+                NextAttemptAt = now.AddMinutes(5) }])
+            .Add(x => x.StartJob, value => { requested = value; }));
+        await cards.Find("button").ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
+        requested.Should().Be(job);
+    }
+
+    [TestMethod]
+    public async Task Poll_retry_shows_next_check_time()
+    {
+        var now = new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+        var clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(now);
+        await using var context = new BunitContext();
+        context.Services.AddSingleton(clock);
+        var id = Guid.NewGuid();
+        var cards = context.Render<PipelineJobCards>(parameters => parameters
+            .Add(x => x.Jobs, [new() { RunId = id, JobId = "sync", Status = JobExecutionStatus.Running }])
+            .Add(x => x.Steps, [new() { RunId = id, JobId = "sync", StepId = "check", Status = StepExecutionStatus.Waiting,
+                NextAttemptAt = now.AddSeconds(30), PollDeadline = now.AddMinutes(5) }]));
+        cards.Find(".job-card").TextContent.Should().Contain("Next check").And.Contain("in 0m 30s");
+    }
+
+    [TestMethod]
     [DataRow(StepExecutionStatus.Waiting, 1, 10, "Recheck in 1 second.")]
     [DataRow(StepExecutionStatus.Waiting, 5, 10, "Recheck in 5 seconds.")]
     [DataRow(StepExecutionStatus.Waiting, 0, 10, "Recheck due; awaiting status update.")]

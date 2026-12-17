@@ -3,10 +3,11 @@ using Pipeline.Web.Services;
 
 namespace Pipeline.Web.Pipelines.Actions;
 
-public sealed record PreparationResult(bool RequiresDirectorySync);
+public sealed record PreparationResult(bool RequiresDirectorySync, DateTimeOffset? FirstCheckAt = null);
 
 public class PrepareEmployee(
     Services.IActiveDirectory activeDirectory,
+    Services.IDirectorySyncSchedule syncSchedule,
     Services.IMsGraph msGraph,
     Repository.IRepo repo,
     IPipelineStepLogger logger,
@@ -108,7 +109,7 @@ public class PrepareEmployee(
 
         }
 
-        return new PreparationResult(RequiresDirectorySync: true);
+        return new PreparationResult(RequiresDirectorySync: true, FirstCheckAt: syncSchedule.GetFirstCheckAt());
 
     }
 }

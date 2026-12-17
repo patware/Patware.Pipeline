@@ -10,6 +10,10 @@ internal sealed class LocalPipelineMonitor(
     IPipelineRuntime runtime) : Contracts.IPipelineMonitor
 {
     /// <inheritdoc />
+    public Task<bool> StartJobNowAsync(Guid runId, string jobId, CancellationToken cancellationToken = default)
+        => runtime.StartJobNowAsync(runId, jobId, cancellationToken);
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Contracts.PipelineRunSummaryView>> GetRunsAsync(
         int skip = 0,
         int take = 50,

@@ -139,7 +139,7 @@ waitForSyncJob
             settings.PhoneSystemLicense,
             ct),
         every: TimeSpan.FromMinutes(1),
-        timeout: TimeSpan.FromMinutes(30));
+        timeout: TimeSpan.FromMinutes(5));
 ```
 
 The preparation result determines whether synchronization is needed. The polling
@@ -186,6 +186,10 @@ and [calling service](src/Pipeline.Web/Services/MyPipelines.cs).
 
 For a single action, derive from `PipelineAction<TWorkflow, TInput>` and implement
 `ExecuteAsync`. See the [runtime guide](src/Pipeline.Runtime/README.md) for a complete example.
+
+For delayed polling, call `.NotBefore(timestamp)` or `.NotBefore(preparationStep, result => result.FirstCheckAt)` before `.Check(...)`. The employee example uses the latter to wait for the expected AD sync window without occupying a worker.
+
+The simulator assumes a 5-minute sync interval and begins checking one minute before the next expected sync. Its initial last-sync time is one minute ago, so the first check is about 28 minutes away. Use the simulator's sync control to perform a manual sync.
 
 ## See what’s running—and what happened
 

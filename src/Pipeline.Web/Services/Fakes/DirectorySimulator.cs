@@ -1,4 +1,4 @@
-﻿using Pipeline.Core;
+using Pipeline.Core;
 using Pipeline.Web.DTO;
 
 namespace Pipeline.Web.Services.Fakes;
@@ -8,9 +8,12 @@ public sealed record DirectorySyncResult(string Upn, string Licenses, bool Enter
 public sealed class DirectorySimulator :
     IActiveDirectory,
     IMsGraph,
-    IMsTeams
+    IMsTeams,
+    IDirectorySyncSchedule
 {
     private readonly object gate = new();
+    private readonly TimeProvider clock;
+    private DateTimeOffset lastSync;
 
     private readonly Dictionary<string, AdUser> ad = new(StringComparer.OrdinalIgnoreCase);
 
@@ -18,8 +21,10 @@ public sealed class DirectorySimulator :
 
     private readonly Dictionary<string, MsTeamsUser> teams = new(StringComparer.OrdinalIgnoreCase);
 
-    public DirectorySimulator()
+    public DirectorySimulator(TimeProvider clock)
     {
+        this.clock = clock;
+        lastSync = clock.GetUtcNow().AddMinutes(-1);
         Seed(
             "Scott.Smith@home.net",
             ["AD-P-LIC-M365_E5_OrgAdm"],
@@ -229,10 +234,24 @@ public sealed class DirectorySimulator :
 
     // Manual synchronization
 
+    public DateTimeOffset GetFirstCheckAt()
+    {
+        lock (gate)
+        {
+            var now = clock.GetUtcNow();
+            var interval = TimeSpan.FromMinutes(5);
+            var elapsed = now - lastSync;
+            var cycles = Math.Max(1L, elapsed.Ticks / interval.Ticks + 1);
+            var firstCheck = lastSync.AddTicks(checked(interval.Ticks * cycles)).AddMinutes(-1);
+            return firstCheck > now ? firstCheck : now;
+        }
+    }
+
     public IReadOnlyList<DirectorySyncResult> SyncFromAd()
     {
         lock (gate)
         {
+            lastSync = clock.GetUtcNow();
             var results = new List<DirectorySyncResult>();
 
             foreach (var source in ad.Values.OrderBy(user => user.UserPrincipalName, StringComparer.OrdinalIgnoreCase))

@@ -1,6 +1,6 @@
 # Pipeline
 
-These guides describe the 0.4.0 implementation in `src/`. They distinguish current behavior, implementation limits, and consuming-host responsibilities. VERSION identifies the prepared build.
+These guides describe the 0.5.0 implementation in `src/`. They distinguish current behavior, implementation limits, and consuming-host responsibilities. VERSION identifies the prepared build.
 
 Browse the [Core API reference](xref:Pipeline.Core) or start with the library matching your task:
 

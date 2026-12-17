@@ -115,6 +115,7 @@ public static class PipelineServiceCollectionExtensions
         services.TryAddScoped<IPipelineStepContext>(provider => provider.GetRequiredService<PipelineStepContext>());
 
         services.TryAddScoped<PipelineRetryService>();
+        services.TryAddScoped<PipelineScheduledJobService>();
 
         services.TryAddScoped<IPipelineMonitor, LocalPipelineMonitor>();
 

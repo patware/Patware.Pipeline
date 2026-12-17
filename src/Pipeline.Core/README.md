@@ -18,12 +18,12 @@ Your actions stay in ordinary service classes. Your workflow describes how they 
 
 ## Install
 
-Requires **.NET 10**. Version `0.4.0` is a pre-1.0 release; the public API may change.
+Requires **.NET 10**. Version `0.5.0` is a pre-1.0 release; the public API may change.
 
 Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Core --version 0.4.0
+dotnet add package Patware.Pipeline.Core --version 0.5.0
 ```
 
 Use the `Pipeline.Core` namespace. This library builds plans and requests; execution, storage, and background processing are supplied by companion libraries. Installing the runtime package, `Patware.Pipeline.Runtime`, also brings Core in as a dependency.
@@ -133,6 +133,21 @@ pipeline.AddJob("wait-for-readiness")
 ```
 
 Supply a `ReadinessCheck` service with an `ExecuteAsync(string, CancellationToken)` method returning `Task<bool>`. The runtime completes the step on `true` and reschedules `false` results until the timeout. Polling can also consume a prior typed output with `.Using(...)`.
+
+To delay the first check, add `NotBefore` before `Check`. Use a timestamp directly or select it from an earlier producer.
+
+```csharp
+pipeline.AddJob("wait-for-sync")
+    .After(prepJob)
+    .Poll<CheckPhoneSystemLicense>("check-license")
+    .NotBefore(preparationStep, result => result.FirstCheckAt)
+    .Check((step, ct) => step.ExecuteAsync(input.Upn, settings.PhoneSystemLicense, ct),
+        every: TimeSpan.FromMinutes(1), timeout: TimeSpan.FromMinutes(10));
+```
+
+`FirstCheckAt` can be a `DateTimeOffset?`. Null and past values permit an immediate check. The timestamp is resolved when the step becomes eligible and saved if it is in the future. The timeout starts with the first check.
+
+For a known timestamp, use `.NotBefore(firstCheckAt)` on the poll builder. Output selectors must reference an earlier step in the same job or an ancestor job.
 
 ## A few rules keep the graph predictable
 

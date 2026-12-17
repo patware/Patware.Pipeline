@@ -5,7 +5,7 @@ namespace AspireApp1.Tests;
 [TestClass]
 public class WebTests
 {
-    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>
     /// Gets or sets the context supplied by MSTest.

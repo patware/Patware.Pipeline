@@ -1,9 +1,9 @@
 # Patware.Pipeline.HttpClient
 
-HTTP-backed pipeline monitoring for a separate renderer host. Requires .NET 10. Version `0.4.0` is a pre-1.0 release.
+HTTP-backed pipeline monitoring for a separate renderer host. Requires .NET 10. Version `0.5.0` is a pre-1.0 release.
 
 ```powershell
-dotnet add package Patware.Pipeline.HttpClient --version 0.4.0
+dotnet add package Patware.Pipeline.HttpClient --version 0.5.0
 ```
 
 ## Register remote monitoring
@@ -30,7 +30,7 @@ The base address must be absolute and contain no query or fragment. Relative pro
 
 - Summary GETs validate skip and page size, and require a non-null JSON collection.
 - Execution GETs map 404 to `null`.
-- Retry POSTs map 409 to `false` and require 202 for acceptance.
+- Retry and start-job POSTs map 409 to `false` and require 202 for acceptance. Start-job requests are not automatically replayed.
 - Other errors throw; unexpected successful protocol responses are rejected.
 - Cancellation propagates to HTTP and JSON reads.
 

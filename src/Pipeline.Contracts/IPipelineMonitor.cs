@@ -5,6 +5,10 @@ namespace Pipeline.Contracts;
 /// </summary>
 public interface IPipelineMonitor
 {
+    /// <summary>Requests the next check of a scheduled job immediately.</summary>
+    /// <returns>True if accepted, or false if the job is no longer scheduled.</returns>
+    Task<bool> StartJobNowAsync(Guid runId, string jobId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Gets a page of recent run summaries, including ordered job statuses.
     /// </summary>
@@ -54,3 +58,6 @@ public interface IPipelineMonitor
         Guid runId,
         CancellationToken cancellationToken = default);
 }
+
+/// <summary>Identifies the job to release from its schedule.</summary>
+public sealed record StartJobRequest(string JobId);

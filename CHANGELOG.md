@@ -5,7 +5,27 @@ published releases are identified by package and release date below.
 
 ## Unreleased
 
-## 0.4.0 - Pending publication
+## 0.5.0 - 2026.12.17
+
+### Added
+
+- Add `NotBefore` to polling steps. Supply a timestamp or select a nullable timestamp from an earlier step's output.
+- Persist the initial wait using the existing next-attempt timestamp. Both the built-in worker and Hangfire resume when due without holding a worker during the wait.
+- Start the polling timeout at the first check. A null or past timestamp allows an immediate check.
+- Add a **Start now** button to scheduled job cards. It releases the next waiting check through the local or HTTP monitor and dispatches it through the selected processor.
+
+### Changed
+
+- Update employee provisioning to schedule the first license check from the simulated AD sync schedule. Keep version 1 registered for existing runs and use version 2 for new submissions.
+- Update polling documentation and set the shared package version to `0.5.0`.
+
+### Compatibility
+
+- Existing `Check` calls continue to work. Custom implementations of `IPollBuilder<TStep>` must implement the two new `NotBefore` methods.
+- No database migration is required. Existing persisted runs retain their schedules.
+- Custom implementations of `IPipelineMonitor` and `IPipelineRuntime` must implement `StartJobNowAsync`.
+
+## 0.4.0 - 2026.12.17
 
 ### Added
 

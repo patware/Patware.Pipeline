@@ -16,6 +16,7 @@ Executor replicas must share SQL Server storage and compatible definition versio
 
 - **Background dispatch:** coordination jobs select eligible work and dispatch individual step attempts.
 - **Scheduled polling:** delayed jobs wake the workflow when its next readiness check is due.
+- **Initial poll scheduling:** `.NotBefore(...)` also delays the first check. Hangfire schedules a coordination wake-up and dispatches the check when it becomes eligible.
 - **Storage that matches:** Hangfire uses in-memory storage or SQL Server according to your pipeline persistence selection.
 - **Recovery built in:** an immediate startup scan and recurring minutely scans rediscover queued and running workflows.
 - **Retry through the same API:** `IPipelineRuntime.RetryAsync` preserves successful work and dispatches the reopened run.
@@ -23,12 +24,12 @@ Executor replicas must share SQL Server storage and compatible definition versio
 
 ## Install
 
-Requires **.NET 10** and a running .NET host. Version `0.4.0` is a pre-1.0 release; the public API may change.
+Requires **.NET 10** and a running .NET host. Version `0.5.0` is a pre-1.0 release; the public API may change.
 
 Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Hangfire --version 0.4.0
+dotnet add package Patware.Pipeline.Hangfire --version 0.5.0
 ```
 
 Runtime, Core, and the Hangfire dependencies are brought in transitively. Use `Pipeline.Hangfire` for the integration and `Pipeline.Runtime` for the runtime API.
@@ -46,7 +47,7 @@ builder.Services.AddPipeline(options => options.UseHangfire());
 
 This selects **in-memory pipeline persistence and in-memory Hangfire storage**. It registers the Hangfire server, integration jobs, and recovery startup service. No separate `AddHangfireServer` or built-in `PipelineWorker` registration is needed.
 
-Register your step services, workflow definitions, and `IPipelineDefinitionRegistration` implementations, then start the host. The [Runtime quick start](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Runtime/README.md) shows a complete example; replace its `AddPipeline()` call with the callback above.
+Register workflows with `AddPipelineWorkflow<TWorkflow>()` and register their step services in DI, then start the host. Custom restoration handlers can still implement `IPipelineDefinitionRegistration`. The [Runtime quick start](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Runtime/README.md) shows an example; replace its `AddPipeline()` call with the callback above.
 
 In-memory runs and scheduled jobs are lost when the process ends. Use SQL Server when execution state and job storage need to survive restarts.
 

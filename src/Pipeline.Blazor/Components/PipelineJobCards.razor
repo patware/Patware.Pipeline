@@ -19,7 +19,8 @@
         <ul class="job-grid">
             @foreach (var job in Jobs)
             {
-                var appearance = Appearance(job.Status);
+                var scheduled = ScheduledStep(job);
+                var appearance = scheduled is null ? Appearance(job.Status) : (Card: "job-scheduled", Badge: "text-bg-info");
 
                 <li @key="(job.RunId, job.JobId)" class="job-card card shadow-sm @appearance.Card">
                     <div class="card-body">
@@ -27,7 +28,7 @@
                             <h3 class="h6 mb-0 job-name">@job.JobId</h3>
 
                             <span class="badge @appearance.Badge">
-                                @StatusLabel(job.Status)
+                                @(scheduled is null ? StatusLabel(job.Status) : "Scheduled")
                             </span>
                         </div>
 
@@ -62,6 +63,14 @@
                                         : "Not run")
                                 </dd>
                             }
+                            else if (scheduled?.NextAttemptAt is { } scheduledAt)
+                            {
+                                <dt>@ScheduleLabel(scheduled, scheduledAt)</dt>
+                                <dd>
+                                    <time datetime="@scheduledAt.ToString("O")">@FormatTimestamp(scheduledAt)</time>
+                                    <span>(@Countdown(scheduledAt))</span>
+                                </dd>
+                            }
                             else if (job.Status == JobExecutionStatus.Running)
                             {
                                 <dt>Elapsed</dt>
@@ -89,11 +98,20 @@
                                href="@LogUrl(job.RunId, job.JobId)">
                                 View job logs
                             </a>
+                            @if (scheduled?.NextAttemptAt is { } due && due > _now &&
+                                 (scheduled.PollDeadline is null || scheduled.PollDeadline > _now) && StartJob.HasDelegate)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-primary ms-2"
+                                        disabled="@(StartingJobId is not null)"
+                                        @onclick="() => StartJob.InvokeAsync(job)">
+                                    @(StartingJobId == job.JobId ? "Starting…" : "Start now")
+                                </button>
+                            }
                         </div>
 
                         <ul class="list-unstyled mt-3 mb-0">
                             @foreach (var step in Steps
-                                .Where(candidate => candidate.JobId == job.JobId)
+                                .Where(candidate => candidate.RunId == job.RunId && candidate.JobId == job.JobId)
                                 .OrderBy(candidate => candidate.StepId, StringComparer.Ordinal))
                             {
                                 <li @key="(step.RunId, step.JobId, step.StepId)"
@@ -128,6 +146,14 @@
     /// <summary>Gets or sets the steps used to display each job's polling progress and log links.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<PipelineStepView> Steps { get; set; } = [];
+
+    /// <summary>Requests immediate execution of a scheduled job.</summary>
+    [Parameter]
+    public EventCallback<PipelineJobView> StartJob { get; set; }
+
+    /// <summary>Gets or sets the job with an in-flight start request.</summary>
+    [Parameter]
+    public string? StartingJobId { get; set; }
 
     private readonly CancellationTokenSource _clockCancellation = new();
     private Task? _clockTask;
@@ -169,8 +195,8 @@
 
                     if (Jobs.Any(job =>
                         job.Status == JobExecutionStatus.Running &&
-                        job.StartedAt.HasValue &&
-                        !job.FinishedAt.HasValue))
+                        !job.FinishedAt.HasValue &&
+                        (job.StartedAt.HasValue || ScheduledStep(job) is not null)))
                     {
                         _now = Clock.GetUtcNow();
                         StateHasChanged();
@@ -186,6 +212,33 @@
     }
 
     private static string FormatTimestamp(DateTimeOffset timestamp) => timestamp.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss zzz");
+
+    private PipelineStepView? ScheduledStep(PipelineJobView job)
+    {
+        if (job.Status != JobExecutionStatus.Running || job.FinishedAt.HasValue)
+        {
+            return null;
+        }
+
+        var steps = Steps.Where(step => step.RunId == job.RunId && step.JobId == job.JobId).ToArray();
+        if (steps.Any(step => step.Status == StepExecutionStatus.Running))
+        {
+            return null;
+        }
+
+        return steps.Where(step => step.Status == StepExecutionStatus.Waiting && step.NextAttemptAt.HasValue)
+            .OrderBy(step => step.NextAttemptAt).FirstOrDefault();
+    }
+
+    private static string ScheduleLabel(PipelineStepView step, DateTimeOffset scheduledAt)
+        => step.PollDeadline is null ? "Scheduled for"
+            : scheduledAt >= step.PollDeadline ? "Timeout at" : "Next check";
+
+    private string Countdown(DateTimeOffset timestamp)
+    {
+        var seconds = Math.Ceiling((timestamp - _now).TotalSeconds);
+        return seconds <= 0 ? "due now" : $"in {FormatDuration(TimeSpan.FromSeconds(seconds))}";
+    }
 
     private static string FormatDuration(TimeSpan duration)
     {

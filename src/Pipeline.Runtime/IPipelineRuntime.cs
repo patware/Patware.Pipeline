@@ -7,6 +7,10 @@ namespace Pipeline.Runtime;
 /// </summary>
 public interface IPipelineRuntime
 {
+    /// <summary>Requests immediate execution of a scheduled job's next check.</summary>
+    /// <returns>True if the schedule was released, or false if the job is no longer eligible.</returns>
+    Task<bool> StartJobNowAsync(Guid runId, string jobId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Persists a new queued run and its initial execution graph for the selected processor.
     /// </summary>

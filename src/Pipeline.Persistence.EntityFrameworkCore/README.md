@@ -27,10 +27,10 @@ The Aspire Kubernetes sample uses this provider with two backend replicas. The m
 
 Requires **.NET 10** and **SQL Server**. The package uses EF Core's SQL Server provider; it does not currently select other database providers.
 
-Version `0.4.0` is a pre-1.0 release; the public API may change. Once available on your NuGet feed:
+Version `0.5.0` is a pre-1.0 release; the public API may change. Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Persistence.EntityFrameworkCore --version 0.4.0
+dotnet add package Patware.Pipeline.Persistence.EntityFrameworkCore --version 0.5.0
 ```
 
 Runtime and Core arrive through transitive dependencies. The integration namespace is `Pipeline.Persistence.EntityFrameworkCore`.

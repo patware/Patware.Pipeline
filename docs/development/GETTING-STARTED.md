@@ -32,7 +32,7 @@ docfx docs/docfx.json
 
 This generates API metadata from the eight compiled Release assemblies and adjacent XML documentation, then builds Markdown/TOCs. Assembly input avoids incompatibilities between DocFX's bundled compiler and the SDK Razor generator. Edit source Markdown/XML comments and rebuild; `docs/api`, `docs/_site`, and `docs/.cache` are ignored generated output. Add new pages to section `toc.yml` files.
 
-The prepared release version is 0.4.0, sourced from [VERSION](https://github.com/patware/Patware.Pipeline/blob/main/VERSION) through [Directory.Build.props](https://github.com/patware/Patware.Pipeline/blob/main/Directory.Build.props). Rebuild after changing VERSION before packing. Pack the eight library projects explicitly; the solution also contains sample hosts and tests:
+The prepared release version is 0.5.0, sourced from [VERSION](https://github.com/patware/Patware.Pipeline/blob/main/VERSION) through [Directory.Build.props](https://github.com/patware/Patware.Pipeline/blob/main/Directory.Build.props). Rebuild after changing VERSION before packing. Pack the eight library projects explicitly; the solution also contains sample hosts and tests:
 
 ```powershell
 Get-ChildItem src -Directory -Filter 'Pipeline.*' |

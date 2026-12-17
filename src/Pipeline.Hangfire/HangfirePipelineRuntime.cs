@@ -15,6 +15,30 @@ namespace Pipeline.Hangfire;
 /// <param name="logger">The logger receiving diagnostic or invocation messages.</param>
 public sealed class HangfirePipelineRuntime(PipelineRuntime runtime, IBackgroundJobClient backgroundJobs, ILogger<HangfirePipelineRuntime> logger) : IPipelineRuntime
 {
+    /// <inheritdoc />
+    public async Task<bool> StartJobNowAsync(Guid runId, string jobId, CancellationToken cancellationToken = default)
+    {
+        if (!await runtime.StartJobNowAsync(runId, jobId, cancellationToken))
+        {
+            return false;
+        }
+
+        try
+        {
+            var run = await runtime.GetRunAsync(runId, CancellationToken.None);
+            if (run is not null)
+            {
+                backgroundJobs.Enqueue<PipelineRunJob>(job => job.ExecuteAsync(runId, run.Title, false, CancellationToken.None));
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "Job {JobId} in run {RunId} was released; recovery will retry dispatch.", jobId, runId);
+        }
+
+        return true;
+    }
+
     /// <summary>
     /// Persists a new queued run and its initial execution graph for the selected processor.
     /// </summary>

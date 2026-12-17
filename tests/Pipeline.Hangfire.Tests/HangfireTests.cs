@@ -129,6 +129,36 @@ public class HangfireTests
     }
 
     [TestMethod]
+    public async Task Initial_poll_start_schedules_a_wakeup_without_dispatching_a_check()
+    {
+        var clock = new TestClock();
+        var due = clock.Now.AddMinutes(28);
+        var builder = new PipelineBuilderFactory().Create(new("scheduled", "Scheduled"));
+        builder.AddJob("wait").Poll<ITestStep>("check").NotBefore(due)
+            .Check((s, ct) => s.Poll(ct), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5));
+        var plan = builder.Build();
+        var services = new ServiceCollection().AddLogging();
+        services.AddSingleton<TimeProvider>(clock);
+        services.AddPipeline(options => options.UseHangfire());
+        services.AddSingleton(_client);
+        var registration = Substitute.For<IPipelineDefinitionRegistration>();
+        registration.DefinitionId.Returns("scheduled");
+        registration.DefinitionVersion.Returns(1);
+        registration.Restore(Arg.Any<PipelineExecutionSpecification>()).Returns(plan);
+        services.AddSingleton(registration);
+        using var provider = services.BuildServiceProvider();
+        var run = await provider.GetRequiredService<IPipelineRuntime>().EnqueueAsync(Samples.Request(plan));
+        _client.ClearReceivedCalls();
+        using var scope = provider.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<PipelineRunJob>().ExecuteAsync(run.Id, run.Title, false, default);
+        _client.Received(1).Create(Arg.Is<Job>(j => j.Type == typeof(PipelineRunJob)), Arg.Is<ScheduledState>(s => s.EnqueueAt == due.UtcDateTime));
+        _client.ReceivedCalls().Count().Should().Be(1);
+        _client.ClearReceivedCalls();
+        (await provider.GetRequiredService<IPipelineRuntime>().StartJobNowAsync(run.Id, "wait")).Should().BeTrue();
+        _client.Received(1).Create(Arg.Is<Job>(j => j.Type == typeof(PipelineRunJob) && (Guid)j.Args[0] == run.Id), Arg.Any<EnqueuedState>());
+    }
+
+    [TestMethod]
     public async Task Retry_dispatches_reopened_run_and_ignores_ineligible_run()
     {
         using var provider = Services();

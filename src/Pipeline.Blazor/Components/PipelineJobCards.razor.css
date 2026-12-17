@@ -51,6 +51,10 @@
     --job-accent: var(--bs-primary);
 }
 
+.job-scheduled {
+    --job-accent: var(--bs-info);
+}
+
 .job-succeeded {
     --job-accent: var(--bs-success);
 }

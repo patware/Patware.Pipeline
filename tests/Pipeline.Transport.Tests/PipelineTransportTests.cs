@@ -3,6 +3,7 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 using Pipeline.AspNetCore;
 using Pipeline.Contracts;
@@ -20,6 +21,23 @@ namespace Pipeline.Transport.Tests;
 [TestClass]
 public sealed class PipelineTransportTests
 {
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task Start_job_round_trips_acceptance(bool accepted)
+    {
+        var token = TestContext.CancellationToken;
+        var runId = Guid.NewGuid();
+        var backend = Substitute.For<IPipelineMonitor>();
+        backend.StartJobNowAsync(runId, "job / one", Arg.Any<CancellationToken>()).Returns(accepted);
+        await using var app = CreateServer(backend);
+        await app.StartAsync(token);
+        await using var provider = CreateClientProvider(app);
+        var client = provider.GetRequiredService<IPipelineMonitor>();
+        (await client.StartJobNowAsync(runId, "job / one", token)).Should().Be(accepted);
+        await backend.Received(1).StartJobNowAsync(runId, "job / one", Arg.Any<CancellationToken>());
+    }
+
     /// <summary>
     /// Gets or sets the context supplied by MSTest.
     /// </summary>
@@ -150,6 +168,7 @@ public sealed class PipelineTransportTests
     {
         var builder = WebApplication.CreateBuilder();
 
+        builder.Logging.ClearProviders();
         builder.WebHost.UseTestServer();
         builder.Services.AddSingleton<IPipelineMonitor>(backend);
 

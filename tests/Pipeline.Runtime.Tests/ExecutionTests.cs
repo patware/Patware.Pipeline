@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+
 using Pipeline.Core;
 using Pipeline.Tests.Shared;
 
@@ -11,6 +12,12 @@ public class ExecutionTests
     private IServiceScope scope = null!;
     private readonly TestClock clock = new();
     private readonly ITestStep step = Substitute.For<ITestStep>();
+    public sealed record ScheduleResult(DateTimeOffset? FirstCheckAt);
+    public interface IScheduleStep
+    {
+        Task<ScheduleResult> Produce(CancellationToken cancellationToken);
+    }
+    private readonly IScheduleStep schedule = Substitute.For<IScheduleStep>();
     private PipelineExecutionCoordinator Coordinator => scope.ServiceProvider.GetRequiredService<PipelineExecutionCoordinator>();
     private IPipelineRuntime Runtime => provider.GetRequiredService<IPipelineRuntime>();
     private IPipelineExecutionStore Store => provider.GetRequiredService<IPipelineExecutionStore>();
@@ -22,6 +29,7 @@ public class ExecutionTests
         services.AddLogging();
         services.AddSingleton<TimeProvider>(clock);
         services.AddSingleton(step);
+        services.AddSingleton(schedule);
         services.AddPipeline();
         var registry = Substitute.For<IPipelineDefinitionRegistry>();
         registry.Restore(Arg.Any<PipelineExecutionSpecification>()).Returns(_ => plan!);
@@ -73,7 +81,8 @@ public class ExecutionTests
     }
 
     [TestMethod]
-    [DataRow(false)] [DataRow(true)]
+    [DataRow(false)]
+    [DataRow(true)]
     public async Task False_condition_skips_job_and_dependency_policy_controls_downstream(bool allowSkipped)
     {
         step.Produce("hello", Arg.Any<CancellationToken>()).Returns("");
@@ -116,7 +125,8 @@ public class ExecutionTests
     }
 
     [TestMethod]
-    [DataRow(false)] [DataRow(true)]
+    [DataRow(false)]
+    [DataRow(true)]
     public async Task Poll_waits_until_due_then_succeeds_or_times_out(bool timeout)
     {
         step.Poll(Arg.Any<CancellationToken>()).Returns(false, true);
@@ -133,6 +143,74 @@ public class ExecutionTests
         result.Run.Status.Should().Be(timeout ? PipelineStatus.Failed : PipelineStatus.Completed);
         result.Steps[0].Status.Should().Be(timeout ? StepExecutionStatus.TimedOut : StepExecutionStatus.Succeeded);
         await step.Received(timeout ? 1 : 2).Poll(Arg.Any<CancellationToken>());
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public async Task First_poll_waits_for_a_fixed_or_produced_timestamp(bool fromOutput)
+    {
+        var due = clock.Now.AddMinutes(28);
+        schedule.Produce(Arg.Any<CancellationToken>()).Returns(new ScheduleResult(due));
+        step.Poll(Arg.Any<CancellationToken>()).Returns(false, true);
+        var builder = Builder();
+        var producer = builder.AddJob("prepare");
+        var output = producer.Step<IScheduleStep>("schedule").Produces((s, ct) => s.Produce(ct));
+        var poll = builder.AddJob("wait").After(producer).Poll<ITestStep>("poll");
+        if (fromOutput) poll.NotBefore(output, x => x.FirstCheckAt);
+        else poll.NotBefore(due);
+        poll.Check((s, ct) => s.Poll(ct), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5));
+        var run = await Enqueue(builder);
+        var waiting = await Drain(run.Id);
+        var state = waiting.Steps.Single(x => x.StepId == "poll");
+        state.Status.Should().Be(StepExecutionStatus.Waiting);
+        state.NextAttemptAt.Should().Be(due);
+        state.PollDeadline.Should().BeNull();
+        state.Attempt.Should().Be(0);
+        await step.DidNotReceive().Poll(Arg.Any<CancellationToken>());
+        clock.Now = due.AddSeconds(-1);
+        (await Coordinator.AdvanceAsync(run.Id, default)).Should().BeFalse();
+        clock.Now = due;
+        var checkedOnce = await Drain(run.Id);
+        checkedOnce.Steps.Single(x => x.StepId == "poll").PollDeadline.Should().Be(due.AddMinutes(5));
+        clock.Now = due.AddMinutes(1);
+        (await Drain(run.Id)).Run.Status.Should().Be(PipelineStatus.Completed);
+        await step.Received(2).Poll(Arg.Any<CancellationToken>());
+    }
+
+    [TestMethod]
+    public async Task Null_poll_start_checks_immediately()
+    {
+        schedule.Produce(Arg.Any<CancellationToken>()).Returns(new ScheduleResult(null));
+        step.Poll(Arg.Any<CancellationToken>()).Returns(true);
+        var builder = Builder();
+        var job = builder.AddJob("job");
+        var output = job.Step<IScheduleStep>("schedule").Produces((s, ct) => s.Produce(ct));
+        job.Poll<ITestStep>("poll").NotBefore(output, x => x.FirstCheckAt)
+            .Check((s, ct) => s.Poll(ct), TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1));
+        var run = await Enqueue(builder);
+        (await Drain(run.Id)).Run.Status.Should().Be(PipelineStatus.Completed);
+        await step.Received(1).Poll(Arg.Any<CancellationToken>());
+    }
+
+    [TestMethod]
+    public async Task Start_now_releases_only_the_requested_scheduled_job()
+    {
+        step.Poll(Arg.Any<CancellationToken>()).Returns(true);
+        var builder = Builder();
+        builder.AddJob("scheduled").Poll<ITestStep>("poll").NotBefore(clock.Now.AddMinutes(30))
+            .Check((s, ct) => s.Poll(ct), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5));
+        var run = await Enqueue(builder);
+        (await Drain(run.Id)).Steps[0].Status.Should().Be(StepExecutionStatus.Waiting);
+        (await Runtime.StartJobNowAsync(run.Id, "missing")).Should().BeFalse();
+        (await Runtime.StartJobNowAsync(run.Id, "scheduled")).Should().BeTrue();
+        (await Runtime.StartJobNowAsync(run.Id, "scheduled")).Should().BeFalse();
+        var released = (await Store.LoadAsync(run.Id, default))!;
+        released.Steps[0].NextAttemptAt.Should().Be(clock.Now);
+        released.Steps[0].PollDeadline.Should().BeNull();
+        (await Drain(run.Id)).Run.Status.Should().Be(PipelineStatus.Completed);
+        await step.Received(1).Poll(Arg.Any<CancellationToken>());
+        (await Runtime.StartJobNowAsync(run.Id, "scheduled")).Should().BeFalse();
     }
 
     [TestMethod]
