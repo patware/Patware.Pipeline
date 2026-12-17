@@ -4,7 +4,6 @@ using Pipeline.Web.Pipelines;
 namespace Pipeline.Web.Services;
 
 public sealed class MyPipelines(AssignLineEmployeeDefinition employeeDefinition,
-    IPipelineRuntime runtime,
     IHttpContextAccessor httpContextAccessor) : IMyPipelines
 {
     public Task<PipelineRun> AssignLineEmployee(string upn, ulong phoneNumber)
@@ -21,9 +20,7 @@ public sealed class MyPipelines(AssignLineEmployeeDefinition employeeDefinition,
             ? "Unknown"
             : name;
 
-        var request = employeeDefinition.Build(upn, phoneNumber, createdBy);
-
-        return runtime.EnqueueAsync(request);
+        return employeeDefinition.RunAsync(new AssignLineInput(upn, phoneNumber), createdBy);
     }
 
     public Task<PipelineRun> AssignLineMpAndStaff(string upn, ulong phoneNumber)

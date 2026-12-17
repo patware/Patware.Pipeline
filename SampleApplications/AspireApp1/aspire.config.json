@@ -1,5 +1,8 @@
 {
   "appHost": {
     "path": "AspireApp1.AppHost/AspireApp1.AppHost.csproj"
+  },
+  "sdk": {
+    "version": "17.0.2"
   }
 }

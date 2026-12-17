@@ -5,6 +5,26 @@ published releases are identified by package and release date below.
 
 ## Unreleased
 
+## 0.4.0 - Pending publication
+
+### Added
+
+- Add `PipelineAction<TWorkflow, TInput>` for single-action workflows.
+- Add `PipelineWorkflow<TInput>` and `PipelineWorkflow<TInput, TSettings>` for typed workflows, including saved settings snapshots.
+- Add `AddPipelineWorkflow<TWorkflow>()` to register workflows and their versioned restoration handlers together.
+
+### Changed
+
+- Update the employee provisioning sample to submit through `RunAsync` and use the typed workflow registration.
+- Document single-action and multi-step authoring, submission, and restoration.
+- Set the shared package version to `0.4.0`.
+
+### Compatibility
+
+- Existing published library APIs remain available. Existing low-level `PipelineRequest` and `IPipelineDefinitionRegistration` implementations can continue to be used.
+- The web sample replaces `AssignLineEmployeeDefinition.Build` and `CreatePlan` with the workflow API and removes `AssignLineEmployeeRegistration`. Update code copied from the sample to use `RunAsync` and `AddPipelineWorkflow`.
+- Keep existing definition IDs, versions, job and step IDs, and serialized contracts compatible when migrating stored runs. Register historical workflow versions while runs still reference them.
+
 ## 0.3.1
 
 ### Changed

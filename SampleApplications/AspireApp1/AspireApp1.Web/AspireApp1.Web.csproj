@@ -7,14 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Pipeline.Blazor\Pipeline.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\src\Pipeline.HttpClient\Pipeline.HttpClient.csproj" />
     <ProjectReference Include="..\AspireApp1.ServiceDefaults\AspireApp1.ServiceDefaults.csproj" />
-    <ProjectReference Include="..\..\Pipeline.Blazor\Pipeline.Blazor.csproj" />
-    <ProjectReference Include="..\..\Pipeline.HttpClient\Pipeline.HttpClient.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.StackExchange.Redis.OutputCaching" Version="13.6.1" />
-    <PackageReference Include="Aspire.StackExchange.Redis" Version="13.6.1" />
+    <PackageReference Include="Aspire.StackExchange.Redis.OutputCaching" Version="17.0.2" />
+    <PackageReference Include="Aspire.StackExchange.Redis" Version="17.0.2" />
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.StackExchangeRedis" Version="10.0.12" />
   </ItemGroup>
 

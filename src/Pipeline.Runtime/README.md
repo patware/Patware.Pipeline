@@ -22,7 +22,7 @@ Requires **.NET 10**. Package version `0.3.0` is a pre-1.0 release; the public A
 Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Runtime --version 0.3.0
+dotnet add package Patware.Pipeline.Runtime --version 0.4.0
 ```
 
 The NuGet package name is `Patware.Pipeline.Runtime`; the runtime namespace is `Pipeline.Runtime`.
@@ -83,19 +83,51 @@ An executor host can expose it using `app.MapPipelineEndpoints()` from Patware.P
 
 Multiple workers may use shared SQL Server storage. Every worker must register compatible definition versions. Local operation gates do not synchronize processes; persisted revisions and renewable leases coordinate ownership. External side effects may repeat after interruption, and lifecycle notifications remain process-local.
 
-## Bring your own workflow
+## Create your own workflow
 
-A workflow has three parts:
+For one business action, define its input and implement `PipelineAction`.
 
-1. **Step services** implement your asynchronous business actions and receive dependencies through normal constructor injection.
-2. **A definition** builds a `PipelinePlan` and wraps it in a `PipelineRequest` containing the definition identity, title, submitter, inputs, and settings.
-3. **A restoration registration** implements `IPipelineDefinitionRegistration`, deserializes the saved inputs and settings, and reconstructs the plan for that definition version.
+```csharp
+using Pipeline.Core;
+using Pipeline.Runtime;
 
-Register each step service and definition in DI, and register the restoration implementation as `IPipelineDefinitionRegistration`. Submit the resulting request with `IPipelineRuntime.EnqueueAsync`.
+public sealed record PaintInput(string Color);
 
-For a complete business example, explore the [employee provisioning definition](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Pipelines/AssignLineEmployeeDefinition.cs) and its [restoration registration](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Pipelines/AssignLineEmployeeRegistration.cs). It prepares an employee, conditionally waits for directory synchronization, assigns a phone number, and verifies the final state.
+public sealed class PaintHouse(
+    IPipelineBuilderFactory builders, IPipelineRuntime runtime, IPainter painter)
+    : PipelineAction<PaintHouse, PaintInput>(builders, runtime)
+{
+    public override PipelineDefinition Definition { get; } = new("paint-house", "Paint house");
 
-Plans are rebuilt from registered C# definitions; expression trees are not persisted. Keep older definition versions registered while stored runs reference them, and preserve their job and step IDs and input contracts.
+    public override Task ExecuteAsync(PaintInput input, CancellationToken ct)
+        => painter.PaintAsync(input.Color, ct);
+}
+```
+
+Register the workflow and your `IPainter` implementation with dependency injection.
+
+```csharp
+services.AddPipeline();
+services.AddPipelineWorkflow<PaintHouse>();
+services.AddScoped<IPainter, Painter>();
+```
+
+Inject `PaintHouse` into your application service or endpoint, then queue it.
+
+```csharp
+var run = await paintHouse.RunAsync(new PaintInput(Color: "Blue"), createdBy, cancellationToken);
+return run.Id;
+```
+
+`IPainter` and `Painter` are application services. The workflow and its dependencies are resolved in a new scope when the action executes. The runtime handles request creation, serialization and restoration.
+
+### Workflows with multiple steps
+
+Derive from `PipelineWorkflow<TInput>` and implement `Configure(IPipelineBuilder, TInput)` to describe jobs, steps, conditions and polling. Register the workflow with `AddPipelineWorkflow<TWorkflow>()` and register its step services in DI. Use `PipelineWorkflow<TInput, TSettings>` when settings must be captured at submission and reused on restoration. Override `CreateSettings` and the three-argument `Configure` in that case.
+
+See the [employee provisioning workflow](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Pipelines/AssignLineEmployeeDefinition.cs) for a complete example. Its consumer is in [MyPipelines](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Services/MyPipelines.cs).
+
+Keep older workflow versions registered while stored runs reference them. Preserve their job and step IDs and input contracts. The lower-level `PipelineRequest` and `IPipelineDefinitionRegistration` APIs remain available for custom restoration.
 
 ## Follow the work
 

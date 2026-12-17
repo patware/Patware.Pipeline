@@ -1,9 +1,9 @@
 # Patware.Pipeline.Contracts
 
-Transport-independent monitoring contracts for .NET 10. Version `0.3.0` is a pre-1.0 release.
+Transport-independent monitoring contracts for .NET 10. Version `0.4.0` is a pre-1.0 release.
 
 ```powershell
-dotnet add package Patware.Pipeline.Contracts --version 0.3.0
+dotnet add package Patware.Pipeline.Contracts --version 0.4.0
 ```
 
 Use the `Pipeline.Contracts` namespace. This package has no dependency on Core, Runtime, ASP.NET Core, or a persistence provider.

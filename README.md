@@ -118,7 +118,7 @@ This excerpt from the included example connects preparation to a conditional
 polling job:
 
 ```csharp
-var pipeline = builders.Create(Definition);
+// Inside Configure(IPipelineBuilder pipeline, AssignLineInput input, AssignLineEmployeeSettings settings)
 
 var prepJob = pipeline.AddJob("prepJob");
 
@@ -169,36 +169,23 @@ dependencies and execution order explicit.
 
 ### Submit work from your application
 
-With the definition and runtime injected into an application service, submission
-is two lines:
+Inject the workflow into your application service and submit the required input:
 
 ```csharp
-var request = employeeDefinition.Build(upn, phoneNumber, createdBy);
-
-return runtime.EnqueueAsync(request);
+var run = await employeeDefinition.RunAsync(new AssignLineInput(upn, phoneNumber), createdBy);
+return run.Id;
 ```
 
-For custom workflows, register the definition, its step services, and an
-`IPipelineDefinitionRegistration`. That registration lets the runtime reconstruct
-the correct definition version from stored inputs and settings.
+Register the workflow with `AddPipelineWorkflow<AssignLineEmployeeDefinition>()`
+and register its step services in DI. The workflow API restores the correct
+definition version from stored inputs and settings.
 
 See the complete
 [definition](src/Pipeline.Web/Pipelines/AssignLineEmployeeDefinition.cs),
-[registration](src/Pipeline.Web/Pipelines/AssignLineEmployeeRegistration.cs),
 and [calling service](src/Pipeline.Web/Services/MyPipelines.cs).
 
-<details>
-<summary>See the definition and calling code in the sample application</summary>
-
-### Pipeline definition
-
-![C# definition of the employee phone-line pipeline, including preparation, conditional license polling, assignment, and verification](docs/media/Pipeline.AssignLine.Definition.png)
-
-### Application service
-
-![C# application service building a phone-line request with the submitter identity and enqueuing it through IPipelineRuntime](docs/media/Pipeline.AssignLine.Enqueuing.png)
-
-</details>
+For a single action, derive from `PipelineAction<TWorkflow, TInput>` and implement
+`ExecuteAsync`. See the [runtime guide](src/Pipeline.Runtime/README.md) for a complete example.
 
 ## See what’s running—and what happened
 

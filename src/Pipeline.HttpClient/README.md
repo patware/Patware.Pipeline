@@ -1,9 +1,9 @@
 # Patware.Pipeline.HttpClient
 
-HTTP-backed pipeline monitoring for a separate renderer host. Requires .NET 10. Version `0.3.0` is a pre-1.0 release.
+HTTP-backed pipeline monitoring for a separate renderer host. Requires .NET 10. Version `0.4.0` is a pre-1.0 release.
 
 ```powershell
-dotnet add package Patware.Pipeline.HttpClient --version 0.3.0
+dotnet add package Patware.Pipeline.HttpClient --version 0.4.0
 ```
 
 ## Register remote monitoring

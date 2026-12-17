@@ -1,4 +1,5 @@
-﻿using Pipeline.Core;
+using Pipeline.Core;
+using Pipeline.Runtime;
 using Pipeline.Web.Pipelines.Actions;
 
 namespace Pipeline.Web.Pipelines;
@@ -7,76 +8,40 @@ public sealed record AssignLineInput(string Upn, ulong PhoneNumber);
 
 public sealed record AssignLineEmployeeSettings(string CallingPolicy, string PhoneSystemLicense);
 
-public sealed class AssignLineEmployeeDefinition(IPipelineBuilderFactory builders)
+public sealed class AssignLineEmployeeDefinition(IPipelineBuilderFactory builders, IPipelineRuntime runtime)
+    : PipelineWorkflow<AssignLineInput, AssignLineEmployeeSettings>(builders, runtime)
 {
-    public static PipelineDefinition Definition { get; } = new(
-        Id: "AssignLineOrgEmployee",
-        DisplayName: "Assign employee phone line",
-        Version: 1);
+    public override PipelineDefinition Definition { get; } = new("AssignLineOrgEmployee", "Assign employee phone line", 1);
 
+    protected override void ValidateInput(AssignLineInput input) => ArgumentException.ThrowIfNullOrWhiteSpace(input.Upn);
 
-    public PipelineRequest Build(
-        string upn,
-        ulong phoneNumber,
-        string createdBy)
+    protected override string GetTitle(AssignLineInput input) => $"Assign phone number {input.PhoneNumber} to {input.Upn}";
+
+    protected override AssignLineEmployeeSettings CreateSettings(AssignLineInput input)
+        => new("Precinct All Users Policy", "MCOEV");
+
+    protected override void Configure(IPipelineBuilder pipeline, AssignLineInput input, AssignLineEmployeeSettings settings)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(upn);
-
-        var input = new AssignLineInput(upn, phoneNumber);
-
-        // Later, obtain these from IOptions and snapshot them here.
-        var settings = new AssignLineEmployeeSettings(
-            CallingPolicy: "Precinct All Users Policy",
-            PhoneSystemLicense: "MCOEV");
-
-        return PipelineRequest.Create(
-            definition: Definition,
-            title: $"Assign phone number {phoneNumber} to {upn}",
-            createdBy: createdBy,
-            input: input,
-            settings: settings,
-            plan: CreatePlan(input, settings));
-    }
-
-    public PipelinePlan CreatePlan(AssignLineInput input, AssignLineEmployeeSettings settings)
-    {
-        var pipeline = builders.Create(Definition);
-
         var prepJob = pipeline.AddJob("prepJob");
-
-        var preparationStep = prepJob
-            .Step<PrepareEmployee>("prepare-employee")
+        var preparationStep = prepJob.Step<PrepareEmployee>("prepare-employee")
             .Produces((step, ct) => step.ExecuteAsync(input.Upn, ct));
 
-        var waitForSyncJob = pipeline
-            .AddJob("wait-for-directory-sync")
+        var waitForSyncJob = pipeline.AddJob("wait-for-directory-sync")
             .After(prepJob)
             .When(preparationStep, result => result.RequiresDirectorySync);
 
-        waitForSyncJob
-            .Poll<CheckPhoneSystemLicense>("check-phone-system-license")
-            .Check(
-                (step, ct) => step.ExecuteAsync(input.Upn, settings.PhoneSystemLicense, ct),
-                every: TimeSpan.FromMinutes(1),
-                timeout: TimeSpan.FromMinutes(30)
-            );
+        waitForSyncJob.Poll<CheckPhoneSystemLicense>("check-phone-system-license")
+            .Check((step, ct) => step.ExecuteAsync(input.Upn, settings.PhoneSystemLicense, ct),
+                every: TimeSpan.FromMinutes(1), timeout: TimeSpan.FromMinutes(30));
 
-        var assignLineJob = pipeline
-            .AddJob("assign-line")
-            .After(waitForSyncJob, allowConditionSkipped: true);
-
-        assignLineJob
+        pipeline.AddJob("assign-line")
+            .After(waitForSyncJob, allowConditionSkipped: true)
             .Step<AssignPhoneNumber>("assign-phone-number")
             .Execute((step, ct) => step.ExecuteAsync(input.Upn, input.PhoneNumber, ct))
             .Step<AssignCallingPolicy>("assign-calling-policy")
-            .Execute((step, ct) =>
-                step.ExecuteAsync(input.Upn, settings.CallingPolicy, ct))
+            .Execute((step, ct) => step.ExecuteAsync(input.Upn, settings.CallingPolicy, ct))
             .Poll<CheckEnterpriseVoiceEnabled>("check-enterprise-voice")
-            .Check(
-                (step, ct) => step.ExecuteAsync(input.Upn, ct),
-                every: TimeSpan.FromSeconds(5),
-                timeout: TimeSpan.FromMinutes(10));
-
-        return pipeline.Build();
+            .Check((step, ct) => step.ExecuteAsync(input.Upn, ct),
+                every: TimeSpan.FromSeconds(5), timeout: TimeSpan.FromMinutes(10));
     }
 }
