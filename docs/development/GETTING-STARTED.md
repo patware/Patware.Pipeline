@@ -54,9 +54,9 @@ Inspect package versions, dependencies, bundled README files, and release notes 
 Run the Aspire AppHost with Docker available for Redis:
 
 ```powershell
-dotnet run --project src/AspireApp1/AspireApp1.AppHost/AspireApp1.AppHost.csproj
+dotnet run --project SampleApplications/AspireApp1/AspireApp1.AppHost/AspireApp1.AppHost.csproj
 ```
 
-The API owns execution; the frontend uses AddPipelineClient and PipelineRouter. Local defaults use in-memory storage unless a Pipeline SQL connection is supplied. See [distributed hosting](../architecture/DISTRIBUTED-HOSTING.md), the [sample README](https://github.com/patware/Patware.Pipeline/blob/main/src/AspireApp1/README.md), and [Kubernetes verification](KUBERNETES.md).
+The API owns execution; the frontend uses AddPipelineClient and PipelineRouter. Local defaults use in-memory storage unless a Pipeline SQL connection is supplied. See [distributed hosting](../architecture/DISTRIBUTED-HOSTING.md), the [sample README](https://github.com/patware/Patware.Pipeline/blob/main/SampleApplications/AspireApp1/README.md), and [Kubernetes verification](KUBERNETES.md).
 
 Next: [authoring definitions](../architecture/PIPELINE-DEFINITIONS.md), [coding guidance](CODING-STANDARDS.md), [tests](TESTING.md), [UI](UI-GUIDELINES.md), and [contribution guide](https://github.com/patware/Patware.Pipeline/blob/main/CONTRIBUTING.md).

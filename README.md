@@ -330,7 +330,7 @@ The Aspire sample demonstrates a Blazor frontend communicating with a separate
 executor API. It also includes Kubernetes configuration for exploring multiple
 replicas and recovery.
 
-[Run the Aspire sample →](src/AspireApp1/README.md)
+[Run the Aspire sample →](SampleApplications/AspireApp1/README.md)
 
 For multiple executors, use shared durable storage and compatible definition
 versions. External side effects can repeat during recovery; design those actions
