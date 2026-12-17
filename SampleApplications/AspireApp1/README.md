@@ -14,6 +14,8 @@ Open the frontend from the Aspire dashboard and visit /pipeline. Without a Pipel
 
 The frontend registers service defaults before AddPipelineClient and resolves `https+http://apiservice`. It uses PipelineRouter and AddPipelinePages. Redis provides output caching and shared Data Protection keys.
 
+The AppHost uses in-memory pipeline storage by default. Set `Pipeline__UseSqlServer=true` in the AppHost environment to provision SQL Server and connect the API to the Pipeline database.
+
 ## Kubernetes
 
 The checked-in Dockerfiles and k8s manifests deploy two frontends and two SQL-backed executors. Traefik balances HTTP traffic and pins browser sessions to their Blazor frontend. See the [complete deployment and verification guide](../../docs/development/KUBERNETES.md).
