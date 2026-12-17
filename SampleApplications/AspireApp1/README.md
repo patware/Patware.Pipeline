@@ -7,7 +7,7 @@ This .NET 10 sample hosts Pipeline execution in AspireApp1.ApiService and Blazor
 Docker is needed for the Redis resource. From the repository root:
 
 ```powershell
-dotnet run --project src/AspireApp1/AspireApp1.AppHost/AspireApp1.AppHost.csproj
+dotnet run --project SampleApplications/AspireApp1/AspireApp1.AppHost/AspireApp1.AppHost.csproj
 ```
 
 Open the frontend from the Aspire dashboard and visit /pipeline. Without a Pipeline SQL connection, the backend uses in-memory persistence. RunLogFormattingDemoOnStartup submits the built-in demonstration by default in this sample.
@@ -25,7 +25,7 @@ The manifests disable automatic demo submission, require shared persistence, exp
 ## Tests
 
 ```powershell
-dotnet test --project src/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj
+dotnet test --project SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj
 ```
 
 The Aspire test verifies backend execution and initial frontend HTML. It does not automate Kubernetes pod deletion or browser circuit failover. Those checks are described separately in the Kubernetes guide.

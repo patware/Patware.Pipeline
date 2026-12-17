@@ -32,7 +32,7 @@ docfx docs/docfx.json
 
 This generates API metadata from the eight compiled Release assemblies and adjacent XML documentation, then builds Markdown/TOCs. Assembly input avoids incompatibilities between DocFX's bundled compiler and the SDK Razor generator. Edit source Markdown/XML comments and rebuild; `docs/api`, `docs/_site`, and `docs/.cache` are ignored generated output. Add new pages to section `toc.yml` files.
 
-The prepared release version is 0.3.0, sourced from [VERSION](https://github.com/patware/Patware.Pipeline/blob/main/VERSION) through [Directory.Build.props](https://github.com/patware/Patware.Pipeline/blob/main/Directory.Build.props). Rebuild after changing VERSION before packing. Pack the eight library projects explicitly; the solution also contains sample hosts and tests:
+The prepared release version is 0.4.0, sourced from [VERSION](https://github.com/patware/Patware.Pipeline/blob/main/VERSION) through [Directory.Build.props](https://github.com/patware/Patware.Pipeline/blob/main/Directory.Build.props). Rebuild after changing VERSION before packing. Pack the eight library projects explicitly; the solution also contains sample hosts and tests:
 
 ```powershell
 Get-ChildItem src -Directory -Filter 'Pipeline.*' |
@@ -54,9 +54,9 @@ Inspect package versions, dependencies, bundled README files, and release notes 
 Run the Aspire AppHost with Docker available for Redis:
 
 ```powershell
-dotnet run --project src/AspireApp1/AspireApp1.AppHost/AspireApp1.AppHost.csproj
+dotnet run --project SampleApplications/AspireApp1/AspireApp1.AppHost/AspireApp1.AppHost.csproj
 ```
 
-The API owns execution; the frontend uses AddPipelineClient and PipelineRouter. Local defaults use in-memory storage unless a Pipeline SQL connection is supplied. See [distributed hosting](../architecture/DISTRIBUTED-HOSTING.md), the [sample README](https://github.com/patware/Patware.Pipeline/blob/main/src/AspireApp1/README.md), and [Kubernetes verification](KUBERNETES.md).
+The API owns execution; the frontend uses AddPipelineClient and PipelineRouter. Local defaults use in-memory storage unless a Pipeline SQL connection is supplied. See [distributed hosting](../architecture/DISTRIBUTED-HOSTING.md), the [sample README](https://github.com/patware/Patware.Pipeline/blob/main/SampleApplications/AspireApp1/README.md), and [Kubernetes verification](KUBERNETES.md).
 
 Next: [authoring definitions](../architecture/PIPELINE-DEFINITIONS.md), [coding guidance](CODING-STANDARDS.md), [tests](TESTING.md), [UI](UI-GUIDELINES.md), and [contribution guide](https://github.com/patware/Patware.Pipeline/blob/main/CONTRIBUTING.md).

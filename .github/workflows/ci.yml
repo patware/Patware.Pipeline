@@ -111,7 +111,7 @@ jobs:
       - name: Run Aspire tests
         run: |
           dotnet test `
-            --project src/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj `
+            --project SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj `
             --configuration Release `
             -p:ContinuousIntegrationBuild=true `
             -- --minimum-expected-tests 1

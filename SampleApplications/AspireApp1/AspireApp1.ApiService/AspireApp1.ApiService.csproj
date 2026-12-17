@@ -7,11 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Pipeline.AspNetCore\Pipeline.AspNetCore.csproj" />
+    <ProjectReference Include="..\..\..\src\Pipeline.Core\Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Pipeline.Persistence.EntityFrameworkCore\Pipeline.Persistence.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\..\src\Pipeline.Runtime\Pipeline.Runtime.csproj" />
     <ProjectReference Include="..\AspireApp1.ServiceDefaults\AspireApp1.ServiceDefaults.csproj" />
-    <ProjectReference Include="..\..\Pipeline.Core\Pipeline.Core.csproj" />
-    <ProjectReference Include="..\..\Pipeline.Runtime\Pipeline.Runtime.csproj" />
-    <ProjectReference Include="..\..\Pipeline.AspNetCore\Pipeline.AspNetCore.csproj" />
-    <ProjectReference Include="..\..\Pipeline.Persistence.EntityFrameworkCore\Pipeline.Persistence.EntityFrameworkCore.csproj" />
   </ItemGroup>
 
   <ItemGroup>

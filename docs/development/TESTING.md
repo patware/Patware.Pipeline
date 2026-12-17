@@ -7,7 +7,7 @@ Six suites under tests cover Core, Runtime, Persistence, Hangfire, Blazor, and t
 global.json selects Microsoft.Testing.Platform for .NET 10. AspireApp1.Tests enables the executable MSTest runner:
 
 ```powershell
-dotnet test --project src/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj
+dotnet test --project SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj
 ```
 
 Library test projects currently retain VSTest adapters and do not enable the executable MTP runner. A single solution-wide MTP command is therefore not the documented mixed-runner path. Run library suites in Visual Studio Test Explorer, or build a suite and invoke VSTest directly:

@@ -8,18 +8,18 @@ The maintainer reported submissions through both API replicas and continued oper
 
 Use Linux containers, a running Kubernetes cluster, kubectl, and Helm. SQL requests 2 GiB and has a 3 GiB limit; allow enough Docker Desktop memory for the remaining pods. These commands assume the kubeadm provisioner can use local images. For kind or another cluster, use registry images accessible to its nodes.
 
-Commands run from the repository root. The image tags must match src/AspireApp1/k8s/apps.yaml; the current API tag is k8s-test-v2. Change the tag when rebuilding modified code so old images are not reused.
+Commands run from the repository root. The image tags must match SampleApplications/AspireApp1/k8s/apps.yaml; the current API tag is k8s-test-v2. Change the tag when rebuilding modified code so old images are not reused.
 
 ```powershell
 kubectl config use-context docker-desktop
 kubectl get nodes
-docker build -f src/AspireApp1/AspireApp1.ApiService/Dockerfile -t patware/pipeline-api:k8s-test-v2 .
-docker build -f src/AspireApp1/AspireApp1.Web/Dockerfile -t patware/pipeline-web:k8s-test .
+docker build -f SampleApplications/AspireApp1/AspireApp1.ApiService/Dockerfile -t patware/pipeline-api:k8s-test-v2 .
+docker build -f SampleApplications/AspireApp1/AspireApp1.Web/Dockerfile -t patware/pipeline-web:k8s-test .
 helm repo add traefik https://traefik.github.io/charts
 helm repo update
 helm upgrade --install traefik traefik/traefik --namespace traefik --create-namespace
 kubectl -n traefik rollout status deployment/traefik --timeout=180s
-kubectl apply -f src/AspireApp1/k8s/dependencies.yaml
+kubectl apply -f SampleApplications/AspireApp1/k8s/dependencies.yaml
 ```
 
 The chart installs Traefik's CRDs. See [Traefik services](https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/crd/http/service/) and [Docker Desktop Kubernetes](https://docs.docker.com/desktop/use-desktop/kubernetes/).
@@ -51,13 +51,13 @@ Existing pods must restart to reload Secret-backed environment variables. Restar
 
 ## Deploy
 
-Files under src/AspireApp1/k8s define dependencies and volumes, application Deployments/Services, and Traefik routes. For first database initialization, temporarily set API replicas to 1 in apps.yaml, apply, wait for readiness, then restore replicas to 2 and reapply. EF Core 9 and later lock migration execution; schema upgrades still need deployment-specific validation.
+Files under SampleApplications/AspireApp1/k8s define dependencies and volumes, application Deployments/Services, and Traefik routes. For first database initialization, temporarily set API replicas to 1 in apps.yaml, apply, wait for readiness, then restore replicas to 2 and reapply. EF Core 9 and later lock migration execution; schema upgrades still need deployment-specific validation.
 
 ```powershell
-kubectl apply -f src/AspireApp1/k8s/apps.yaml
+kubectl apply -f SampleApplications/AspireApp1/k8s/apps.yaml
 kubectl -n pipeline-test rollout status deployment/apiservice --timeout=300s
 kubectl -n pipeline-test rollout status deployment/webfrontend --timeout=180s
-kubectl apply -f src/AspireApp1/k8s/routes.yaml
+kubectl apply -f SampleApplications/AspireApp1/k8s/routes.yaml
 kubectl -n pipeline-test get pods -o wide
 ```
 

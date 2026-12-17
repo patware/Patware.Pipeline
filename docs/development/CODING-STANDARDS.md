@@ -13,10 +13,10 @@ Include XML documentation for public/protected members and design justification 
 1. Implement and register services returning `Task`, `Task<T>`, or `Task<bool>`, ending with `CancellationToken`.
 2. Define input/settings records and stable definition identity/version; snapshot configuration on submission.
 3. Build a graph with stable IDs and supported expressions.
-4. Register `IPipelineDefinitionRegistration` to reconstruct that exact graph from saved data.
+4. Register the workflow with `AddPipelineWorkflow<TWorkflow>()` to restore its graph from saved data.
 5. Test restoration and the workflow's success, failure, output, skip, and polling behavior as applicable.
 
-Use the [demo definition](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Pipelines/AssignLineEmployeeDefinition.cs) and [registration](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Pipelines/AssignLineEmployeeRegistration.cs) as the pattern. Keep historical versions compatible.
+Use the [demo definition](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Web/Pipelines/AssignLineEmployeeDefinition.cs) as the pattern. Keep historical versions compatible.
 
 ## Execution and persistence changes
 

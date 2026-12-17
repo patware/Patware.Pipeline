@@ -1,9 +1,9 @@
 # Patware.Pipeline.Blazor
 
-Run history, job and step progress, formatted logs, and retry controls for a Blazor Web App with Interactive Server rendering. Requires .NET 10. Version `0.3.0` is a pre-1.0 release.
+Run history, job and step progress, formatted logs, and retry controls for a Blazor Web App with Interactive Server rendering. Requires .NET 10. Version `0.4.0` is a pre-1.0 release.
 
 ```powershell
-dotnet add package Patware.Pipeline.Blazor --version 0.3.0
+dotnet add package Patware.Pipeline.Blazor --version 0.4.0
 ```
 
 Blazor depends on Patware.Pipeline.Contracts, not Core or Runtime. Pages inject `IPipelineMonitor` and can display local or remote execution.

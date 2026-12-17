@@ -1,6 +1,6 @@
 # Pipeline
 
-These guides describe the 0.3.0 implementation in `src/`, reviewed on 2026-10-08. They distinguish current behavior, implementation limits, and consuming-host responsibilities. Publication is pending; VERSION identifies the prepared build.
+These guides describe the 0.4.0 implementation in `src/`. They distinguish current behavior, implementation limits, and consuming-host responsibilities. VERSION identifies the prepared build.
 
 Browse the [Core API reference](xref:Pipeline.Core) or start with the library matching your task:
 
@@ -15,7 +15,7 @@ Browse the [Core API reference](xref:Pipeline.Core) or start with the library ma
 | [Pipeline.AspNetCore](xref:Pipeline.AspNetCore) | Map HTTP monitoring and retry endpoints in the backend. |
 | [Pipeline.HttpClient](xref:Pipeline.HttpClient) | Query a separate backend from the renderer. |
 
-To register the default runtime, use `AddPipeline`. Built-in steps and the log-formatting definition are automatic. Register application steps and an `IPipelineDefinitionRegistration` for each application definition version separately. Select `UseSqlServer` and `UseHangfire` in the same callback when needed. SQL Server automatically applies bundled migrations before hosted workers start.
+To register the default runtime, use `AddPipeline`. Built-in steps and the log-formatting definition are automatic. Register application workflows with `AddPipelineWorkflow<TWorkflow>()` and register their step services in DI. Custom restoration handlers can still use `IPipelineDefinitionRegistration`. Select `UseSqlServer` and `UseHangfire` in the same callback when needed. SQL Server automatically applies bundled migrations before hosted workers start.
 
 Separate hosts use `MapPipelineEndpoints` on the executor and `AddPipelineClient` on the renderer. Blazor uses `AddPipelinePages` and `PipelineRouter`. Start with [distributed hosting](architecture/DISTRIBUTED-HOSTING.md) and [Kubernetes verification](development/KUBERNETES.md).
 

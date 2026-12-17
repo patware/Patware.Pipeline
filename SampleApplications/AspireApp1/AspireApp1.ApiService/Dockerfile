@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet publish src/AspireApp1/AspireApp1.ApiService/AspireApp1.ApiService.csproj \
+RUN dotnet publish SampleApplications/AspireApp1/AspireApp1.ApiService/AspireApp1.ApiService.csproj \
     -c Release -o /app/publish -p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

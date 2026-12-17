@@ -96,7 +96,7 @@ try {
         Write-Host "`nTesting Aspire hosting; Docker must be running."
 
         Invoke-DotNet test `
-            --project 'src/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj' `
+            --project 'SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj' `
             --configuration Release `
             @properties `
             -- --minimum-expected-tests 1

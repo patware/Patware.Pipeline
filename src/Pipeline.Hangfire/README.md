@@ -23,12 +23,12 @@ Executor replicas must share SQL Server storage and compatible definition versio
 
 ## Install
 
-Requires **.NET 10** and a running .NET host. Version `0.3.0` is a pre-1.0 release; the public API may change.
+Requires **.NET 10** and a running .NET host. Version `0.4.0` is a pre-1.0 release; the public API may change.
 
 Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Hangfire --version 0.3.0
+dotnet add package Patware.Pipeline.Hangfire --version 0.4.0
 ```
 
 Runtime, Core, and the Hangfire dependencies are brought in transitively. Use `Pipeline.Hangfire` for the integration and `Pipeline.Runtime` for the runtime API.
