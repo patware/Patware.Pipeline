@@ -2,10 +2,10 @@
 
 Scheduled job cards show the next check time and a countdown. Select **Start now** to release the waiting check immediately. If the check returns false, normal polling resumes.
 
-Run history, job and step progress, formatted logs, and retry controls for a Blazor Web App with Interactive Server rendering. Requires .NET 10. Version `0.5.0` is a pre-1.0 release.
+Run history, job and step progress, formatted logs, and retry controls for a Blazor Web App with Interactive Server rendering. Requires .NET 10. Version `0.6.0` is a pre-1.0 release.
 
 ```powershell
-dotnet add package Patware.Pipeline.Blazor --version 0.5.0
+dotnet add package Patware.Pipeline.Blazor --version 0.6.0
 ```
 
 Blazor depends on Patware.Pipeline.Contracts, not Core or Runtime. Pages inject `IPipelineMonitor` and can display local or remote execution.

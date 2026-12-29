@@ -18,11 +18,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup>
@@ -31,6 +31,7 @@
     <ProjectReference Include="..\Pipeline.Persistence.EntityFrameworkCore\Pipeline.Persistence.EntityFrameworkCore.csproj" />
     <ProjectReference Include="..\Pipeline.Runtime\Pipeline.Runtime.csproj" />
     <ProjectReference Include="..\Pipeline.AspNetCore\Pipeline.AspNetCore.csproj" />
+    <ProjectReference Include="..\Pipeline.Persistence.PostgreSql\Pipeline.Persistence.PostgreSql.csproj" />
   </ItemGroup>
 
 </Project>

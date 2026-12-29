@@ -2,18 +2,28 @@ using Microsoft.Extensions.Logging;
 
 namespace AspireApp1.Tests;
 
+/// <summary>
+/// Verifies frontend availability across the supported Pipeline configurations.
+/// </summary>
 [TestClass]
 public class WebTests
 {
-    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
 
     /// <summary>
     /// Gets or sets the context supplied by MSTest.
     /// </summary>
     public TestContext TestContext { get; set; } = null!;
 
+    /// <summary>
+    /// Verifies that the frontend root responds after the backend is healthy.
+    /// </summary>
+    /// <param name="storage">The Pipeline storage provider.</param>
+    /// <param name="processor">The Pipeline execution processor.</param>
+    /// <returns>A task representing the test.</returns>
     [TestMethod]
-    public async Task GetWebResourceRootReturnsOkStatusCode()
+    [DynamicData(nameof(PipelineTestCases.Combinations), typeof(PipelineTestCases))]
+    public async Task GetWebResourceRootReturnsOkStatusCode(string storage, string processor)
     {
         // Arrange
         using var timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
@@ -22,7 +32,7 @@ public class WebTests
 
         var cancellationToken = timeoutCancellation.Token;
 
-        var appHost = await DistributedApplicationTestingBuilder.CreateAsync<Projects.AspireApp1_AppHost>(cancellationToken);
+        var appHost = await PipelineTestCases.CreateAsync(storage, processor, cancellationToken);
 
         appHost.Services.AddLogging(logging =>
         {

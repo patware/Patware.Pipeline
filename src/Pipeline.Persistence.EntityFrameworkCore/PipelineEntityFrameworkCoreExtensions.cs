@@ -45,15 +45,7 @@ public static class PipelineEntityFrameworkCoreExtensions
                 });
             });
 
-            services.AddSingleton<IPipelineStore, EfPipelineStore>();
-            services.AddSingleton<IPipelineExecutionStore, EfPipelineExecutionStore>();
-
-            services.AddScoped<IStepOutputReader, EfStepOutputReader>();
-
-            services.AddSingleton<EfPipelineResetService>();
-            services.AddSingleton<IPipelineResetService>(provider => provider.GetRequiredService<EfPipelineResetService>());
-
-            services.AddHostedService<PipelineDatabaseInitializer>();
+            services.AddPipelineEntityFrameworkCoreServices();
         });
     }
 }

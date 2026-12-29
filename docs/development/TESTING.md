@@ -7,19 +7,21 @@ Six suites under tests cover Core, Runtime, Persistence, Hangfire, Blazor, and t
 global.json selects Microsoft.Testing.Platform for .NET 10. AspireApp1.Tests enables the executable MSTest runner:
 
 ```powershell
-dotnet test --project SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj
+dotnet test --project SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj -- --minimum-expected-tests 12
 ```
 
-Library test projects currently retain VSTest adapters and do not enable the executable MTP runner. A single solution-wide MTP command is therefore not the documented mixed-runner path. Run library suites in Visual Studio Test Explorer, or build a suite and invoke VSTest directly:
+The Aspire suite requires Docker for Redis and the database containers. Each of two tests runs with both the built-in worker and Hangfire on in-memory storage, SQL Server and PostgreSQL. One checks the frontend root. The other waits for a completed demo and verifies its logs and the rendered overview and details. Each case starts a separate AppHost with a five-minute timeout. Database cases skip DbGate and the developer's PostgreSQL volume.
+
+The library projects enable the MSTest runner through `tests/Directory.Build.props`. Run them from the repository root without starting Docker.
 
 ```powershell
-dotnet build tests/Pipeline.Runtime.Tests/Pipeline.Runtime.Tests.csproj
-dotnet vstest tests/Pipeline.Runtime.Tests/bin/Debug/net10.0/Pipeline.Runtime.Tests.dll
+foreach ($project in Get-ChildItem tests/*/*.csproj) {
+    dotnet test --project $project.FullName -c Release -- --minimum-expected-tests 1
+    if ($LASTEXITCODE) { throw "Tests failed for $($project.BaseName)" }
+}
 ```
 
-Run the other library assemblies similarly. Keep runner-specific coverage options separate: tests/coverage.runsettings and the XPlat collector belong to the VSTest path. Do not apply those switches to the MTP Aspire command without configuring an appropriate MTP extension.
-
-See [Microsoft runner guidance](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test). A unified solution command requires migrating every suite to a compatible runner; documentation changes do not perform that migration.
+Run `./Build.ps1 -IncludeAspire` to build the libraries, run both sets of tests and create local packages. See [Microsoft runner guidance](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test) for runner-specific options.
 
 ## Regression targets
 
@@ -39,7 +41,7 @@ Coverage figures in older reports are historical, not fresh results. Merge repor
 
 ## Integration limits
 
-EF store tests use SQLite in-memory databases; SQL Server registration tests do not connect to a server. Hangfire clients are substituted. bUnit and initial HTML tests do not establish browser reconnection or interactive failover.
+The library suites use SQLite in-memory databases and substitute Hangfire clients. The Aspire cases exercise fresh databases and real workers. They do not verify upgrades of existing databases or recovery after a process restart. bUnit and initial HTML tests do not establish browser reconnection or interactive failover.
 
 The maintainer reported Docker Desktop Kubernetes validation with both API replicas and pod interruption. Record run ID, executing owner, interruption, replacement invocation, and final persisted completion when testing lease recovery. Current checked-in Aspire tests do not automate Kubernetes pod deletion.
 

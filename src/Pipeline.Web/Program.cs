@@ -4,6 +4,7 @@ using Pipeline.AspNetCore;
 using Pipeline.Blazor;
 using Pipeline.Hangfire;
 using Pipeline.Persistence.EntityFrameworkCore;
+using Pipeline.Persistence.PostgreSql;
 using Pipeline.Runtime;
 using Pipeline.Web.Components;
 using Pipeline.Web.Pipelines;
@@ -18,39 +19,39 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+var provider =
+    builder.Configuration["Pipeline:Storage"]
+    ?? "SqlServer";
 
-// Option 1: Defaults: PipelineRuntime + in-memory persistence.
-// builder.Services.AddPipeline();
+var processor =
+    builder.Configuration["Pipeline:Processor"]
+    ?? "BuiltIn";
 
-// Option 2: Hangfire processor + in-memory persistence.
-//builder.Services.AddPipeline(options =>
-//{
-//    options.UseHangfire();
-//});
+var useHangfire = string.Compare(processor, "Hangfire", StringComparison.OrdinalIgnoreCase) == 0;
 
-
-var connectionString = builder.Configuration.GetConnectionString("Pipeline");
-
-if (string.IsNullOrWhiteSpace(connectionString))
-{
-    throw new InvalidOperationException("Connection string 'Pipeline' is missing.");
-}
-
-// Option 3: Built-in processor + SQL Server persistence.
-//builder.Services.AddPipeline(options =>
-//{
-//    options
-//        .UseSqlServer(connectionString)
-//});
-
-// Option 4: Hangfire processor + SQL Server persistence.
-// Option 4: Hangfire processor + SQL Server persistence.
 builder.Services.AddPipeline(options =>
 {
-    options
-        .UseSqlServer(connectionString)
-        .UseHangfire();
+    switch (provider)
+    {
+        case "PostgreSql":
+            options.UsePostgreSql(GetPipelineConnectionString(builder.Configuration));
+            break;
+
+        case "SqlServer":
+            options.UseSqlServer(GetPipelineConnectionString(builder.Configuration));
+            break;
+
+        case "InMemory":
+            break;
+
+        default:
+            throw new InvalidOperationException($"Unsupported storage provider: {provider}");
+    }
+
+    if (useHangfire)
+        options.UseHangfire();
 });
+
 
 // ============ My stuff ==========================
 
@@ -91,11 +92,13 @@ if (!app.Environment.IsDevelopment())
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
 
-
-app.UseHangfireDashboard("/hangfire", new DashboardOptions
+if (useHangfire)
 {
-    AppPath = "/simulator"
-});
+    app.UseHangfireDashboard("/hangfire", new DashboardOptions
+    {
+        AppPath = "/simulator"
+    });
+}
 
 app.UseAntiforgery();
 
@@ -108,3 +111,31 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+
+/// <summary>
+/// Retrieves the configured Pipeline database connection string.
+/// </summary>
+/// <param name="configuration">
+/// The application configuration.
+/// </param>
+/// <returns>
+/// The configured Pipeline database connection string.
+/// </returns>
+/// <exception cref="InvalidOperationException">
+/// The Pipeline connection string is missing or blank.
+/// </exception>
+static string GetPipelineConnectionString(
+    IConfiguration configuration)
+{
+    var connectionString =
+        configuration.GetConnectionString("Pipeline");
+
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException(
+            "Connection string 'Pipeline' is missing.");
+    }
+
+    return connectionString;
+}

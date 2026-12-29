@@ -9,14 +9,16 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Pipeline.AspNetCore\Pipeline.AspNetCore.csproj" />
     <ProjectReference Include="..\..\..\src\Pipeline.Core\Pipeline.Core.csproj" />
+    <ProjectReference Include="..\..\..\src\Pipeline.Hangfire\Pipeline.Hangfire.csproj" />
     <ProjectReference Include="..\..\..\src\Pipeline.Persistence.EntityFrameworkCore\Pipeline.Persistence.EntityFrameworkCore.csproj" />
+    <ProjectReference Include="..\..\..\src\Pipeline.Persistence.PostgreSql\Pipeline.Persistence.PostgreSql.csproj" />
     <ProjectReference Include="..\..\..\src\Pipeline.Runtime\Pipeline.Runtime.csproj" />
     <ProjectReference Include="..\AspireApp1.ServiceDefaults\AspireApp1.ServiceDefaults.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.15" />
   </ItemGroup>
 
 </Project>

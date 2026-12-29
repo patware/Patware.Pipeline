@@ -11,7 +11,7 @@ flowchart LR
     Client -->|HTTP| Endpoints["Pipeline.AspNetCore"]
     Endpoints --> Monitor["Local IPipelineMonitor adapter"]
     Monitor --> Runtime["Selected runtime"]
-    Runtime --> Store["Shared SQL Server"]
+    Runtime --> Store["Shared SQL Server or PostgreSQL"]
     Runtime --> Worker["Built-in worker or Hangfire"]
 ```
 
@@ -34,6 +34,8 @@ builder.Services.AddPipeline(options =>
 // After builder.Build(), before app.Run():
 app.MapPipelineEndpoints();
 ```
+
+For PostgreSQL, install `Patware.Pipeline.Persistence.PostgreSql`, import `Pipeline.Persistence.PostgreSql` and use `options.UsePostgreSql(connectionString)` in the same callback. Point all executor replicas at the same database. The frontend only needs the API address.
 
 The built-in worker discovers active runs. UseHangfire may select the alternative processor in the same callback. Built-in steps and the log-formatting definition are automatic; application steps and all supported historical definition versions remain application registrations.
 

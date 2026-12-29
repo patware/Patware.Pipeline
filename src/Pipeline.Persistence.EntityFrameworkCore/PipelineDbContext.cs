@@ -8,7 +8,7 @@ namespace Pipeline.Persistence.EntityFrameworkCore;
 /// Maps pipeline runs, specifications, jobs, steps, and logs, including concurrency tokens and cascade deletion.
 /// </summary>
 /// <remarks>
-/// When registered through UseSqlServer, the persistence library applies its bundled migrations during host startup before hosted workers start.
+/// UseSqlServer and UsePostgreSql apply their respective bundled migrations before hosted workers start.
 /// Stores obtain short-lived contexts through <see cref="IDbContextFactory{TContext}" />.
 /// </remarks>
 /// <param name="options">The pipeline registration options or typed database context options to use.</param>

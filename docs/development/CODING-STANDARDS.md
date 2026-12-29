@@ -24,12 +24,18 @@ Use injected `TimeProvider` for execution timestamps. Preserve revision and clai
 
 Make side effects tolerate repeated attempts and cancellation. Use `IPipelineStepContext` and `IPipelineStepLogger` within invocation scopes. An error log alone does not signal step failure.
 
-Library maintainers own migrations. From the repository root:
+Library maintainers own both migration sets. For a shared model change, run the following from the repository root. Set `ConnectionStrings__Pipeline` to a matching development connection string before each provider's commands.
 
 ```powershell
 dotnet tool restore --tool-manifest dotnet-tools.json
+$env:Pipeline__Processor = 'BuiltIn'
+$env:Pipeline__Storage = 'SqlServer'
 dotnet ef migrations add DescribeYourChange --project src/Pipeline.Persistence.EntityFrameworkCore --startup-project src/Pipeline.Web --context PipelineDbContext --output-dir Migrations
 dotnet ef migrations has-pending-model-changes --project src/Pipeline.Persistence.EntityFrameworkCore --startup-project src/Pipeline.Web --context PipelineDbContext
+
+$env:Pipeline__Storage = 'PostgreSql'
+dotnet ef migrations add DescribeYourChange --project src/Pipeline.Persistence.PostgreSql --startup-project src/Pipeline.Web --context PipelineDbContext --output-dir Migrations
+dotnet ef migrations has-pending-model-changes --project src/Pipeline.Persistence.PostgreSql --startup-project src/Pipeline.Web --context PipelineDbContext
 ```
 
-Commit the migration, designer, and snapshot together. Validate fresh initialization, repeat startup, and upgrades on SQL Server. Consumers supply connection strings, not Pipeline migrations. See [CONTRIBUTING.md](https://github.com/patware/Patware.Pipeline/blob/main/CONTRIBUTING.md) and [testing](TESTING.md).
+Commit the migration, designer, and snapshot together. Validate fresh initialization, repeat startup, and upgrades on SQL Server and PostgreSQL. Consumers supply connection strings, not Pipeline migrations. See [CONTRIBUTING.md](https://github.com/patware/Patware.Pipeline/blob/main/CONTRIBUTING.md) and [testing](TESTING.md).

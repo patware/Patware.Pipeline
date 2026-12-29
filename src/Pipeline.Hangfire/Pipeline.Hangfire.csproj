@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <PackageId>Patware.Pipeline.Hangfire</PackageId>
     <Authors>Patware</Authors>
-    <Description>Power .NET workflows with Hangfire processing, scheduled polling, and recovery of unfinished pipeline runs using in-memory or SQL Server storage.</Description>
+    <Description>Power .NET workflows with Hangfire processing, scheduled polling, and recovery of unfinished pipeline runs using in-memory, SQL Server or PostgreSQL storage.</Description>
     <PackageTags>pipeline;dotnet;hangfire;background-jobs;workflow</PackageTags>
     <PackageProjectUrl>https://github.com/patware/Patware.Pipeline</PackageProjectUrl>
     <RepositoryUrl>https://github.com/patware/Patware.Pipeline</RepositoryUrl>
@@ -24,6 +24,7 @@
   <ItemGroup>
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
     <PackageReference Include="Hangfire.InMemory" Version="1.0.0" />
+    <PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
     <PackageReference Include="Hangfire.SqlServer" Version="1.8.25" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
   </ItemGroup>

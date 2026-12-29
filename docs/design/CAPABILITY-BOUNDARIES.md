@@ -12,7 +12,7 @@ An enum, interface name, or demo placeholder does not establish a complete featu
 | Cancellation | Cooperative invocation/host cancellation; no user cancel-run API |
 | Recovery | Active discovery and lease reclamation; durable only with durable storage |
 | External effects | Repetition possible; no compensation/exactly-once guarantee |
-| Persistence | In-memory or SQL Server; SQLite used in tests |
+| Persistence | In-memory, SQL Server or PostgreSQL. SQLite is used in store tests. |
 | Events | Best-effort process-local notifications |
 | Security/tenancy | Host-owned; no per-run principal or tenant policy |
 | Monitoring | Contracts-based local/HTTP Blazor polling and stored logs; no dedicated metrics exporter |

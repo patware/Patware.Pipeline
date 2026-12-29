@@ -10,26 +10,26 @@ Keep your C# workflow definitions and `IPipelineRuntime` calls. Select Hangfire 
 
 Host the executor with `AddPipeline(options => options.UseSqlServer(connectionString).UseHangfire())` and map `MapPipelineEndpoints` from Patware.Pipeline.AspNetCore. A separate Blazor renderer uses Patware.Pipeline.HttpClient. Monitoring retry delegates to the selected Hangfire runtime, preserving dispatch of reopened runs.
 
-Executor replicas must share SQL Server storage and compatible definition versions. In-memory storage is process-local. Leases and revisions protect persisted state; external side effects can repeat and lifecycle events are not a durable cross-process bus. See the [distributed-hosting guide](https://github.com/patware/Patware.Pipeline/blob/main/docs/architecture/DISTRIBUTED-HOSTING.md).
+Executor replicas must share the same SQL Server or PostgreSQL database and compatible definition versions. In-memory storage is process-local. Leases and revisions protect persisted state; external side effects can repeat and lifecycle events are not a durable cross-process bus. See the [distributed-hosting guide](https://github.com/patware/Patware.Pipeline/blob/main/docs/architecture/DISTRIBUTED-HOSTING.md).
 
 ## Give your workflows their next gear
 
 - **Background dispatch:** coordination jobs select eligible work and dispatch individual step attempts.
 - **Scheduled polling:** delayed jobs wake the workflow when its next readiness check is due.
 - **Initial poll scheduling:** `.NotBefore(...)` also delays the first check. Hangfire schedules a coordination wake-up and dispatches the check when it becomes eligible.
-- **Storage that matches:** Hangfire uses in-memory storage or SQL Server according to your pipeline persistence selection.
+- **Storage that matches:** Hangfire uses in-memory storage, SQL Server or PostgreSQL according to your pipeline persistence selection.
 - **Recovery built in:** an immediate startup scan and recurring minutely scans rediscover queued and running workflows.
 - **Retry through the same API:** `IPipelineRuntime.RetryAsync` preserves successful work and dispatches the reopened run.
 - **Jobs you can recognize:** Hangfire job names include workflow titles, run IDs, and step-attempt details.
 
 ## Install
 
-Requires **.NET 10** and a running .NET host. Version `0.5.0` is a pre-1.0 release; the public API may change.
+Requires **.NET 10** and a running .NET host. Version `0.6.0` is a pre-1.0 release; the public API may change.
 
 Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Hangfire --version 0.5.0
+dotnet add package Patware.Pipeline.Hangfire --version 0.6.0
 ```
 
 Runtime, Core, and the Hangfire dependencies are brought in transitively. Use `Pipeline.Hangfire` for the integration and `Pipeline.Runtime` for the runtime API.
@@ -49,7 +49,7 @@ This selects **in-memory pipeline persistence and in-memory Hangfire storage**. 
 
 Register workflows with `AddPipelineWorkflow<TWorkflow>()` and register their step services in DI, then start the host. Custom restoration handlers can still implement `IPipelineDefinitionRegistration`. The [Runtime quick start](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Runtime/README.md) shows an example; replace its `AddPipeline()` call with the callback above.
 
-In-memory runs and scheduled jobs are lost when the process ends. Use SQL Server when execution state and job storage need to survive restarts.
+In-memory runs and scheduled jobs are lost when the process ends. Use SQL Server or PostgreSQL when execution state and job storage need to survive restarts.
 
 ## Put the work in SQL Server
 
@@ -73,7 +73,9 @@ builder.Services.AddPipeline(options =>
 
 The integration uses the same SQL Server connection string for pipeline persistence and Hangfire storage. Pipeline automatically initializes its pipeline schema before hosted workers start; Hangfire manages its own storage schema. See the [EF Core provider README](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Persistence.EntityFrameworkCore/README.md) for database initialization details.
 
-Call `AddPipeline` once. Its callback selects both persistence and processing; the Hangfire integration currently supports the in-memory and SQL Server persistence kinds.
+## Put the work in PostgreSQL
+
+Install `Patware.Pipeline.Persistence.PostgreSql`, import `Pipeline.Persistence.PostgreSql` and replace `UseSqlServer(connectionString)` above with `UsePostgreSql(connectionString)`. Use an Npgsql connection string. Pipeline applies its migrations in the `pipeline` schema and Hangfire creates its tables in the `hangfire` schema. See the [PostgreSQL provider guide](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Persistence.PostgreSql/README.md).
 
 ## Submit, inspect, resume
 
@@ -124,7 +126,7 @@ Dashboard access follows Hangfire's authorization configuration. Configure that 
 
 <!-- SCREENSHOT: Add a Hangfire dashboard showing named coordination and step jobs. Use an absolute public image URL for NuGet.org. -->
 
-The [demo host](https://github.com/patware/Patware.Pipeline/tree/main/src/Pipeline.Web) combines SQL Server persistence, Hangfire processing, and Blazor monitoring for an employee provisioning workflow.
+The [demo host](https://github.com/patware/Patware.Pipeline/tree/main/src/Pipeline.Web) supports SQL Server or PostgreSQL persistence, optional Hangfire processing and Blazor monitoring for an employee provisioning workflow.
 
 ## Current processing defaults
 

@@ -114,7 +114,7 @@ jobs:
             --project SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj `
             --configuration Release `
             -p:ContinuousIntegrationBuild=true `
-            -- --minimum-expected-tests 1
+            -- --minimum-expected-tests 12
 
           if ($LASTEXITCODE -ne 0) {
               throw 'Aspire integration tests failed.'
