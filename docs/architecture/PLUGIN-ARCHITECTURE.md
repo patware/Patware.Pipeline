@@ -14,7 +14,7 @@ Pipeline uses compiled libraries and dependency injection. It has no dynamic plu
 | Pipeline.Contracts.IPipelineMonitor | Display queries and retry through local or HTTP adapters |
 | IPipelineRunEventHandler | Process-local lifecycle reactions |
 
-Provider selection uses [PipelineRegistrationOptions](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Runtime/PipelineRegistrationOptions.cs). Choose within one `AddPipeline` callback before options freeze. The supplied integrations are `UseSqlServer` and `UseHangfire`; Hangfire only recognizes in-memory and SQL Server persistence kinds.
+Provider selection uses [PipelineRegistrationOptions](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Runtime/PipelineRegistrationOptions.cs). Choose within one `AddPipeline` callback before options freeze. Storage defaults to in-memory. `UseSqlServer` and `UsePostgreSql` select durable storage. `UseHangfire` works with all three and uses the selected provider's connection string for durable jobs.
 
 The clock, builder factory, gate, runtime, and event queue are singletons. Registry, coordinator, binder, invoker, retry, step logger, and context are scoped. Each invocation creates a scope and initializes context/logger before resolving the service. Invocation-only context/logging should not be used as general request services.
 

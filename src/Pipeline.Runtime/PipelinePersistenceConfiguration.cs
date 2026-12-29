@@ -1,4 +1,4 @@
-﻿namespace Pipeline.Runtime;
+namespace Pipeline.Runtime;
 
 /// <summary>
 /// Identifies the storage backend shared by pipeline persistence and compatible processors.
@@ -12,11 +12,16 @@ public enum PipelinePersistenceKind
     /// <summary>
     /// Durable SQL Server storage.
     /// </summary>
-    SqlServer
+    SqlServer,
+    /// <summary>
+    /// Durable PostgreSQL storage.
+    /// </summary>
+    PostgreSql
 }
 
 /// <summary>
-/// Describes the selected persistence backend and its optional SQL Server connection string.
+/// Describes the selected persistence backend and its optional
+/// database connection string.
 /// </summary>
 public sealed class PipelinePersistenceConfiguration
 {
@@ -26,7 +31,8 @@ public sealed class PipelinePersistenceConfiguration
     public PipelinePersistenceKind Kind { get; }
 
     /// <summary>
-    /// Gets the SQL Server connection string, or null for in-memory persistence.
+    /// Gets the database connection string, or null for
+    /// in-memory persistence.
     /// </summary>
     public string? ConnectionString { get; }
 
@@ -41,21 +47,40 @@ public sealed class PipelinePersistenceConfiguration
     /// <summary>
     /// Gets the shared configuration for process-local, non-durable storage.
     /// </summary>
-    public static PipelinePersistenceConfiguration InMemory { get; } =
-        new(PipelinePersistenceKind.InMemory, null);
+    public static PipelinePersistenceConfiguration InMemory { get; } = new(PipelinePersistenceKind.InMemory, null);
 
     /// <summary>
     /// Creates a SQL Server persistence configuration with a nonblank connection string.
     /// </summary>
-    /// <param name="connectionString">The SQL Server connection string, or null for in-memory persistence.</param>
+    /// <param name="connectionString">The nonblank SQL Server connection string.</param>
     /// <returns>The immutable persistence configuration.</returns>
-    public static PipelinePersistenceConfiguration SqlServer(
-        string connectionString)
+    public static PipelinePersistenceConfiguration SqlServer(string connectionString)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        return new PipelinePersistenceConfiguration(
-            PipelinePersistenceKind.SqlServer,
-            connectionString);
+        return new PipelinePersistenceConfiguration(PipelinePersistenceKind.SqlServer, connectionString);
+    }
+
+    /// <summary>
+    /// Creates a PostgreSQL persistence configuration.
+    /// </summary>
+    /// <param name="connectionString">
+    /// The nonblank PostgreSQL connection string.
+    /// </param>
+    /// <returns>
+    /// An immutable PostgreSQL persistence configuration.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// <paramref name="connectionString"/> is null.
+    /// </exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="connectionString"/> is empty or contains
+    /// only whitespace.
+    /// </exception>
+    public static PipelinePersistenceConfiguration PostgreSql(string connectionString)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+
+        return new PipelinePersistenceConfiguration(PipelinePersistenceKind.PostgreSql, connectionString);
     }
 }

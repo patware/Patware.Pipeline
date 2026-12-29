@@ -201,9 +201,9 @@ jobs:
 
           $files = @($manifest.files)
 
-          if ($files.Count -ne 16 -or
-              @($files.path | Sort-Object -Unique).Count -ne 16) {
-              throw 'Expected 16 unique package and symbol files.'
+          if ($files.Count -ne 18 -or
+              @($files.path | Sort-Object -Unique).Count -ne 18) {
+              throw 'Expected 18 unique package and symbol files.'
           }
 
           $versionPattern = [regex]::Escape($manifest.version)
@@ -226,9 +226,9 @@ jobs:
               }
           }
 
-          if (@($files | Where-Object path -Like '*.nupkg').Count -ne 8 -or
-              @($files | Where-Object path -Like '*.snupkg').Count -ne 8) {
-              throw 'Expected eight packages and eight symbol packages.'
+          if (@($files | Where-Object path -Like '*.nupkg').Count -ne 9 -or
+              @($files | Where-Object path -Like '*.snupkg').Count -ne 9) {
+              throw 'Expected nine packages and nine symbol packages.'
           }
 
           if ($manifest.releaseNotes.path -cne 'release-notes.md') {
@@ -351,6 +351,7 @@ jobs:
               'Contracts'
               'Runtime'
               'Persistence.EntityFrameworkCore'
+              'Persistence.PostgreSql'
               'Hangfire'
               'Blazor'
               'AspNetCore'

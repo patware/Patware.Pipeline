@@ -1,8 +1,12 @@
 using AspireApp1.ApiService.Pipelines;
 
+using Hangfire;
+
 using Pipeline.AspNetCore;
 using Pipeline.Core.Pipelines;
+using Pipeline.Hangfire;
 using Pipeline.Persistence.EntityFrameworkCore;
+using Pipeline.Persistence.PostgreSql;
 using Pipeline.Runtime;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -18,24 +22,51 @@ builder.Services.AddOpenApi();
 
 var pipelineConnection = builder.Configuration.GetConnectionString("Pipeline");
 
-var requireSharedStorage = builder.Configuration.GetValue<bool>("Pipeline:RequireSharedStorage");
+// Existing deployments supply only the SQL Server connection string.
+var storage = builder.Configuration["Pipeline:Storage"]
+    ?? (string.IsNullOrWhiteSpace(pipelineConnection) ? "InMemory" : "SqlServer");
 
-if (requireSharedStorage && string.IsNullOrWhiteSpace(pipelineConnection))
+if (storage is not ("InMemory" or "SqlServer" or "PostgreSql"))
 {
-    throw new InvalidOperationException("ConnectionStrings:Pipeline is required when shared storage is enabled.");
+    throw new InvalidOperationException($"Unsupported Pipeline:Storage value '{storage}'.");
 }
+
+if (storage == "InMemory" && builder.Configuration.GetValue<bool>("Pipeline:RequireSharedStorage"))
+{
+    throw new InvalidOperationException("Shared storage requires SqlServer or PostgreSql.");
+}
+
+var useHangfire = builder.Configuration["Pipeline:Processor"] switch
+{
+    null or "BuiltIn" => false,
+    "Hangfire" => true,
+    var value => throw new InvalidOperationException($"Unsupported Pipeline:Processor value '{value}'.")
+};
 
 builder.Services.AddPipeline(options =>
 {
-    if (!string.IsNullOrWhiteSpace(pipelineConnection))
+    if (storage != "InMemory")
     {
-        options.UseSqlServer(pipelineConnection);
+        if (string.IsNullOrWhiteSpace(pipelineConnection))
+        {
+            throw new InvalidOperationException($"ConnectionStrings:Pipeline is required for {storage}.");
+        }
+
+        if (storage == "PostgreSql")
+            options.UsePostgreSql(pipelineConnection);
+        else
+            options.UseSqlServer(pipelineConnection);
+    }
+
+    if (useHangfire)
+    {
+        options.UseHangfire();
     }
 
     options.RunLogFormattingDemoOnStartup = builder.Configuration.GetValue("Pipeline:RunLogFormattingDemoOnStartup", true);
 });
 
-if (!string.IsNullOrWhiteSpace(pipelineConnection))
+if (storage != "InMemory")
 {
     builder.Services.AddHealthChecks()
         .AddDbContextCheck<PipelineDbContext>("pipeline-database");
@@ -60,6 +91,11 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    if (useHangfire)
+    {
+        app.UseHangfireDashboard("/hangfire");
+    }
 }
 
 string[] summaries = ["Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"];

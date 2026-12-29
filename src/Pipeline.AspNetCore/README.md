@@ -1,10 +1,10 @@
 # Patware.Pipeline.AspNetCore
 
-Library-owned HTTP endpoints for pipeline monitoring and retry. Requires .NET 10 and ASP.NET Core. Version `0.5.0` is a pre-1.0 release.
+Library-owned HTTP endpoints for pipeline monitoring and retry. Requires .NET 10 and ASP.NET Core. Version `0.6.0` is a pre-1.0 release.
 
 ```powershell
-dotnet add package Patware.Pipeline.AspNetCore --version 0.5.0
-dotnet add package Patware.Pipeline.Runtime --version 0.5.0
+dotnet add package Patware.Pipeline.AspNetCore --version 0.6.0
+dotnet add package Patware.Pipeline.Runtime --version 0.6.0
 ```
 
 ## Configure the executor host

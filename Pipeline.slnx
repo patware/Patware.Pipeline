@@ -13,6 +13,7 @@
     <Project Path="src/Pipeline.Hangfire/Pipeline.Hangfire.csproj" Id="c918a489-d812-476c-af12-9aab2b374509" />
     <Project Path="src/Pipeline.HttpClient/Pipeline.HttpClient.csproj" Id="eb8520e9-f963-47bc-8ee5-adeb5224e3ce" />
     <Project Path="src/Pipeline.Persistence.EntityFrameworkCore/Pipeline.Persistence.EntityFrameworkCore.csproj" Id="b39031c0-5975-4ccf-b141-d1f4d6857c80" />
+    <Project Path="src/Pipeline.Persistence.PostgreSql/Pipeline.Persistence.PostgreSql.csproj" />
     <Project Path="src/Pipeline.Runtime/Pipeline.Runtime.csproj" Id="e773e4c0-2857-4c7f-8517-91979e77b53e" />
   </Folder>
   <Folder Name="/SampleApps/">

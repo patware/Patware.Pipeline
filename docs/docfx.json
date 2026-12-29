@@ -13,6 +13,7 @@
             "Pipeline.Core/bin/Release/net10.0/Pipeline.Core.dll",
             "Pipeline.Hangfire/bin/Release/net10.0/Pipeline.Hangfire.dll",
             "Pipeline.Persistence.EntityFrameworkCore/bin/Release/net10.0/Pipeline.Persistence.EntityFrameworkCore.dll",
+            "Pipeline.Persistence.PostgreSql/bin/Release/net10.0/Pipeline.Persistence.PostgreSql.dll",
             "Pipeline.Runtime/bin/Release/net10.0/Pipeline.Runtime.dll"
           ]
         }

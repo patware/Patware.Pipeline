@@ -1,13 +1,14 @@
 # Architecture
 
-Pipeline is a C# workflow library with versioned graphs, persisted execution snapshots, selectable processors, and local or remote Blazor monitoring. These guides describe the 0.3.0 source reviewed on 2026-10-08, not generated site output.
+Pipeline is a C# workflow library with versioned graphs, persisted execution snapshots, selectable processors, and local or remote Blazor monitoring.
 
 | Project | Responsibility | Internal dependencies |
 | --- | --- | --- |
 | Pipeline.Core | Fluent graph validation, expressions, requests, typed output references, step context/logging contracts | None |
 | Pipeline.Contracts | Monitoring interface, display enums, summaries, execution views | None |
 | Pipeline.Runtime | Registration, restoration, submission, coordination, retry, local monitoring, in-memory stores, lifecycle events | Core, Contracts |
-| Pipeline.Persistence.EntityFrameworkCore | SQL Server stores, schema, migrations, reset | Runtime |
+| Pipeline.Persistence.EntityFrameworkCore | Shared EF stores, reset, SQL Server registration and migrations | Runtime |
+| Pipeline.Persistence.PostgreSql | Npgsql registration and PostgreSQL migrations | Persistence.EntityFrameworkCore |
 | Pipeline.Hangfire | Background dispatch, delayed wake-ups, active-run recovery | Runtime |
 | Pipeline.Blazor | Run list/detail pages, router, job components, ANSI logs | Contracts |
 | Pipeline.AspNetCore | HTTP monitoring and retry endpoints | Contracts |
@@ -38,7 +39,7 @@ flowchart TD
 
 Stored specifications contain definition ID/version and JSON input/settings, not executable expression trees. Compatible application code remains necessary for execution and detailed inspection.
 
-`AddPipeline` can be called once. Its callback independently selects persistence and processing, then freezes. The default uses a singleton in-memory store and hosted worker. SQL Server adds library-owned startup migrations. Hangfire replaces the built-in worker and selects storage matching the persistence configuration.
+`AddPipeline` can be called once. Its callback independently selects persistence and processing, then freezes. The default uses a singleton in-memory store and hosted worker. SQL Server and PostgreSQL each supply startup migrations. Hangfire replaces the built-in worker and selects storage matching the persistence configuration.
 
 The coordinator permits one live invocation per run. The singleton `PipelineOperationGate` also serializes gated operations across all runs in a process and remains held during business execution. Four Hangfire workers do not imply four concurrent business invocations in one host. Database revisions and leases protect cross-process state changes; external effects can still repeat after interruption.
 

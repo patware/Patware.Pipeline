@@ -39,6 +39,7 @@ $libraries = @(
     'Pipeline.Contracts'
     'Pipeline.Runtime'
     'Pipeline.Persistence.EntityFrameworkCore'
+    'Pipeline.Persistence.PostgreSql'
     'Pipeline.Hangfire'
     'Pipeline.Blazor'
     'Pipeline.AspNetCore'
@@ -99,7 +100,7 @@ try {
             --project 'SampleApplications/AspireApp1/AspireApp1.Tests/AspireApp1.Tests.csproj' `
             --configuration Release `
             @properties `
-            -- --minimum-expected-tests 1
+            -- --minimum-expected-tests 12
     }
 
     foreach ($library in $libraries) {

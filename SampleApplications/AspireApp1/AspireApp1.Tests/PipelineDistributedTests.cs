@@ -16,7 +16,7 @@ namespace AspireApp1.Tests;
 [TestClass]
 public sealed class PipelineDistributedTests
 {
-    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(120);
+    private static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
 
     /// <summary>
     /// Gets or sets the context supplied by MSTest.
@@ -26,9 +26,12 @@ public sealed class PipelineDistributedTests
     /// <summary>
     /// Verifies that the frontend displays a run executed by the API service.
     /// </summary>
+    /// <param name="storage">The Pipeline storage provider.</param>
+    /// <param name="processor">The Pipeline execution processor.</param>
     /// <returns>A task representing the test.</returns>
     [TestMethod]
-    public async Task Frontend_displays_backend_pipeline_execution()
+    [DynamicData(nameof(PipelineTestCases.Combinations), typeof(PipelineTestCases))]
+    public async Task Frontend_displays_backend_pipeline_execution(string storage, string processor)
     {
         // Arrange
         using var timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken);
@@ -37,8 +40,7 @@ public sealed class PipelineDistributedTests
 
         var cancellationToken = timeoutCancellation.Token;
 
-        var appHost = await DistributedApplicationTestingBuilder
-            .CreateAsync<Projects.AspireApp1_AppHost>(cancellationToken);
+        var appHost = await PipelineTestCases.CreateAsync(storage, processor, cancellationToken);
 
         await using var app = await appHost.BuildAsync(cancellationToken);
 

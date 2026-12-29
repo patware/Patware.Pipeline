@@ -13,7 +13,7 @@ Keep business actions in dependency-injected services. Describe dependencies, co
 - **Execution visibility:** query run metadata, ordered logs, and job and step snapshots.
 - **Versioned workflows:** reconstruct plans from a definition ID, version, and serialized inputs and settings.
 - **Retry without starting over:** reopen failed runs while preserving successful steps, outputs, and log history.
-- **Room to grow:** select SQL Server persistence and Hangfire processing through companion libraries.
+- **Room to grow:** select SQL Server or PostgreSQL persistence and Hangfire processing through companion libraries.
 
 ## Install
 
@@ -22,7 +22,7 @@ Requires **.NET 10**. Package version `0.3.0` is a pre-1.0 release; the public A
 Once available on your NuGet feed:
 
 ```shell
-dotnet add package Patware.Pipeline.Runtime --version 0.5.0
+dotnet add package Patware.Pipeline.Runtime --version 0.6.0
 ```
 
 The NuGet package name is `Patware.Pipeline.Runtime`; the runtime namespace is `Pipeline.Runtime`.
@@ -81,7 +81,7 @@ The option defaults to false and submits a new run on every enabled host startup
 
 An executor host can expose it using `app.MapPipelineEndpoints()` from Patware.Pipeline.AspNetCore. A separate renderer registers `AddPipelineClient` from Patware.Pipeline.HttpClient instead of `AddPipeline`. See the [distributed-hosting guide](https://github.com/patware/Patware.Pipeline/blob/main/docs/architecture/DISTRIBUTED-HOSTING.md).
 
-Multiple workers may use shared SQL Server storage. Every worker must register compatible definition versions. Local operation gates do not synchronize processes; persisted revisions and renewable leases coordinate ownership. External side effects may repeat after interruption, and lifecycle notifications remain process-local.
+Multiple workers may use shared SQL Server or PostgreSQL storage. Every worker must register compatible definition versions. Local operation gates do not synchronize processes; persisted revisions and renewable leases coordinate ownership. External side effects may repeat after interruption, and lifecycle notifications remain process-local.
 
 ## Create your own workflow
 
@@ -201,9 +201,9 @@ builder.Services.AddPipeline(options =>
         .UseHangfire());
 ```
 
-You can also select just SQL Server or just Hangfire. Hangfire uses storage matching the selected persistence configuration and registers startup recovery for unfinished runs.
+For PostgreSQL, use `Patware.Pipeline.Persistence.PostgreSql`, import `Pipeline.Persistence.PostgreSql` and call `UsePostgreSql(connectionString)`. Both providers can use either processor. Hangfire uses storage matching the selected persistence configuration and registers startup recovery for unfinished runs.
 
-Call AddPipeline once, choosing providers in that callback. When SQL Server persistence is selected, the persistence library applies its bundled migrations during host startup, before hosted workers begin processing. The host starts the selected processor automatically; application code does not need to call IPipelineRuntime.RunAsync.
+Call AddPipeline once, choosing providers in that callback. When SQL Server or PostgreSQL persistence is selected, the persistence library applies its bundled migrations during host startup, before hosted workers begin processing. The host starts the selected processor automatically; application code does not need to call IPipelineRuntime.RunAsync.
 
 ## Complete the picture
 

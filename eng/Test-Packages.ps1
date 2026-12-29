@@ -87,6 +87,7 @@ $libraries = @(
     'Pipeline.Contracts'
     'Pipeline.Runtime'
     'Pipeline.Persistence.EntityFrameworkCore'
+    'Pipeline.Persistence.PostgreSql'
     'Pipeline.Hangfire'
     'Pipeline.Blazor'
     'Pipeline.AspNetCore'
@@ -174,7 +175,7 @@ $symbols = @(Get-ChildItem -LiteralPath $PackageDirectory -Filter '*.snupkg')
 
 if ($packages.Count -ne $dependencies.Count -or
     $symbols.Count -ne $dependencies.Count) {
-    throw "Expected eight .nupkg and eight .snupkg files; found $($packages.Count) and $($symbols.Count)."
+    throw "Expected $($dependencies.Count) packages and matching symbols. Found $($packages.Count) and $($symbols.Count)."
 }
 
 $releaseUrl = "https://github.com/patware/Patware.Pipeline/releases/tag/v$version"

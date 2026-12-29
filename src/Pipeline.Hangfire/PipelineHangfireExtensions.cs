@@ -1,5 +1,7 @@
-﻿using global::Hangfire;
+using global::Hangfire;
 using global::Hangfire.SqlServer;
+
+using Hangfire.PostgreSql;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,11 +20,13 @@ public static class PipelineHangfireExtensions
     /// <param name="options">The pipeline registration options or typed database context options to use.</param>
     /// <returns>The pipeline options for further configuration.</returns>
     /// <remarks>
-    /// Call within <see cref="PipelineServiceCollectionExtensions.AddPipeline" />. The selected persistence configuration determines whether Hangfire uses in-memory or SQL Server storage.
-    /// Registers Hangfire workers and recovery rather than <see cref="PipelineWorker" />.
+    /// Call within <see cref="PipelineServiceCollectionExtensions.AddPipeline" />.
+    /// The selected persistence configuration determines whether
+    /// Hangfire uses in-memory, SQL Server, or PostgreSQL storage.
+    /// Registers Hangfire workers and recovery services in place
+    /// of <see cref="PipelineWorker" />.
     /// </remarks>
-    public static PipelineRegistrationOptions UseHangfire(
-        this PipelineRegistrationOptions options)
+    public static PipelineRegistrationOptions UseHangfire(this PipelineRegistrationOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
 
@@ -47,8 +51,7 @@ public static class PipelineHangfireExtensions
                     break;
 
                 case PipelinePersistenceKind.SqlServer:
-                    ArgumentException.ThrowIfNullOrWhiteSpace(
-                        persistence.ConnectionString);
+                    ArgumentException.ThrowIfNullOrWhiteSpace(persistence.ConnectionString);
 
                     configuration.UseSqlServerStorage(
                         persistence.ConnectionString,
@@ -59,6 +62,19 @@ public static class PipelineHangfireExtensions
 
                             QueuePollInterval = TimeSpan.Zero
                         });
+                    break;
+
+                case PipelinePersistenceKind.PostgreSql:
+                    ArgumentException.ThrowIfNullOrWhiteSpace(persistence.ConnectionString);
+
+                    configuration.UsePostgreSqlStorage(
+                        postgres => postgres.UseNpgsqlConnection(persistence.ConnectionString),
+                            new PostgreSqlStorageOptions
+                            {
+                                SchemaName = "hangfire",
+                                PrepareSchemaIfNecessary = true
+                            });
+
                     break;
 
                 default:

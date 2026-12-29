@@ -1,6 +1,26 @@
 # Persistence and schema
 
-The default singleton [InMemoryPipelineStore](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Runtime/InMemoryPipelineStore.cs) implements run, execution, output, and reset contracts. Its data disappears with the process. SQL Server replaces these with EF implementations using short-lived contexts from `IDbContextFactory<PipelineDbContext>`.
+The default singleton [InMemoryPipelineStore](https://github.com/patware/Patware.Pipeline/blob/main/src/Pipeline.Runtime/InMemoryPipelineStore.cs) implements run, execution, output, and reset contracts. Its data disappears with the process. SQL Server and PostgreSQL replace these with EF implementations using short-lived contexts from `IDbContextFactory<PipelineDbContext>`.
+
+## Choose a database
+
+| NuGet package | Registration | First migration |
+| --- | --- | --- |
+| `Patware.Pipeline.Persistence.EntityFrameworkCore` | `UseSqlServer(connectionString)` | `InitialPipelineSchema` |
+| `Patware.Pipeline.Persistence.PostgreSql` | `UsePostgreSql(connectionString)` | `20261229183158_InitialCreate` |
+
+The providers share a context and stores. Each has its own migration assembly and model snapshot. Changing the provider does not transfer history or pending work between databases.
+
+For PostgreSQL, import `Pipeline.Persistence.PostgreSql` and `Pipeline.Runtime`. Read the connection string from host configuration.
+
+```csharp
+var connectionString = builder.Configuration.GetConnectionString("Pipeline")
+    ?? throw new InvalidOperationException("ConnectionStrings:Pipeline is required.");
+
+builder.Services.AddPipeline(options => options.UsePostgreSql(connectionString));
+```
+
+For Hangfire, reference `Patware.Pipeline.Hangfire`, import `Pipeline.Hangfire` and chain `.UseHangfire()` after `UsePostgreSql(connectionString)`. Hangfire prepares its own `hangfire` schema in the same database.
 
 ## SQL model
 
@@ -25,9 +45,15 @@ Metadata updates reject changes to the existing log prefix. This is application-
 
 ## Initialization and deletion
 
-`UseSqlServer` registers `PipelineDatabaseInitializer`. Its `StartingAsync` applies bundled migrations before hosted processing starts, using library-controlled migration assembly/history configuration. Initialization failure prevents normal startup; the database identity needs sufficient schema permissions.
+Each provider registers `PipelineDatabaseInitializer`. Its `StartingAsync` applies bundled migrations before hosted processing starts, using library-controlled migration assembly/history configuration. Initialization failure prevents normal startup; the database identity needs sufficient schema permissions.
 
-The baseline is `InitialPipelineSchema`. Earlier host-owned migration histories are not automatically converted; see [CONTRIBUTING.md](https://github.com/patware/Patware.Pipeline/blob/main/CONTRIBUTING.md).
+PostgreSQL stores timestamps as `timestamp with time zone`. Supply UTC values. To verify initialization, query the migration history using quoted identifiers.
+
+```sql
+SELECT "MigrationId", "ProductVersion" FROM pipeline."SchemaVersions" ORDER BY "MigrationId";
+```
+
+Earlier host-owned migration histories are not automatically converted; see [CONTRIBUTING.md](https://github.com/patware/Patware.Pipeline/blob/main/CONTRIBUTING.md).
 
 `ResetAsync` deletes every run and dependent record, returning the run count. It is neither retention nor per-run cancellation. The gate protects local operations only; remote workers and external effects are not stopped or undone. Separate Hangfire job storage is not cleared by this reset.
 

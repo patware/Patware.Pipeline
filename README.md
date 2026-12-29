@@ -247,6 +247,8 @@ when your application needs them.
 | --- | --- | --- |
 | In memory | Built-in worker | No options required |
 | In memory | Hangfire | `options.UseHangfire()` |
+| PostgreSQL | Built-in worker | `options.UsePostgreSql(connectionString)` |
+| PostgreSQL | Hangfire | `options.UsePostgreSql(connectionString).UseHangfire()` |
 | SQL Server | Built-in worker | `options.UseSqlServer(connectionString)` |
 | SQL Server | Hangfire | `options.UseSqlServer(connectionString).UseHangfire()` |
 
@@ -272,13 +274,14 @@ builder.Services.AddPipeline(options =>
 Choose one `AddPipeline` registration for your host. Built-in steps and the
 log-formatting definition are registered automatically.
 
-SQL Server persistence applies the library's migrations at startup. Keep
+SQL Server and PostgreSQL persistence apply the library's migrations at startup. Keep
 historical definition versions registered when persisted runs still depend on them.
 
 The monitoring UI can also run in a separate application, using an HTTP client
 to query an executor host.
 
 [Runtime configuration](src/Pipeline.Runtime/README.md) ·
+[PostgreSQL persistence](src/Pipeline.Persistence.PostgreSql/README.md) ·
 [SQL Server persistence](src/Pipeline.Persistence.EntityFrameworkCore/README.md) ·
 [Hangfire processing](src/Pipeline.Hangfire/README.md) ·
 [Distributed hosting](docs/architecture/DISTRIBUTED-HOSTING.md)
@@ -295,6 +298,7 @@ Blazor can work with either local or remote monitoring.
 | [Patware.Pipeline.Core](src/Pipeline.Core/README.md) | Fluent workflow definitions, dependencies, conditions, typed outputs, and polling. |
 | [Patware.Pipeline.Contracts](src/Pipeline.Contracts/README.md) | Monitoring interfaces and display models. |
 | [Patware.Pipeline.Persistence.EntityFrameworkCore](src/Pipeline.Persistence.EntityFrameworkCore/README.md) | SQL Server persistence through Entity Framework Core. |
+| [Patware.Pipeline.Persistence.PostgreSql](src/Pipeline.Persistence.PostgreSql/README.md) | PostgreSQL persistence and bundled Npgsql migrations. |
 | [Patware.Pipeline.Hangfire](src/Pipeline.Hangfire/README.md) | Hangfire processing and scheduling integration. |
 | [Patware.Pipeline.AspNetCore](src/Pipeline.AspNetCore/README.md) | HTTP endpoints for monitoring and retry requests. |
 | [Patware.Pipeline.HttpClient](src/Pipeline.HttpClient/README.md) | Remote monitoring client for a separate UI host. |
@@ -323,8 +327,7 @@ To run it:
 4. Open the URL printed by the host.
 5. Visit `/simulator` to submit work, then `/pipeline` to follow it.
 
-The sample uses SQL Server persistence and Hangfire. Its database identity needs
-permission to create and update their storage objects.
+The sample defaults to SQL Server and the built-in worker. Set `Pipeline__Storage=PostgreSql` with a PostgreSQL connection string or `Pipeline__Storage=InMemory` to run without a database. Set `Pipeline__Processor=Hangfire` to enable Hangfire. Database users need permission to create and update storage objects.
 
 [Explore the sample →](src/Pipeline.Web)
 

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../../src/Pipeline.Persistence.EntityFrameworkCore/Pipeline.Persistence.EntityFrameworkCore.csproj" />
     <Compile Include="../Shared/Samples.cs" Link="Shared/Samples.cs" />
@@ -9,8 +9,8 @@
     <PackageReference Update="coverlet.collector" Version="10.1.0" />
     <PackageReference Update="FluentAssertions" Version="8.11.0" />
     <PackageReference Update="Microsoft.NET.Test.Sdk" Version="18.10.1" />
-    <PackageReference Update="MSTest.TestAdapter" Version="4.4.1" />
-    <PackageReference Update="MSTest.TestFramework" Version="4.4.1" />
+    <PackageReference Update="MSTest.TestAdapter" Version="4.5.3" />
+    <PackageReference Update="MSTest.TestFramework" Version="4.5.3" />
     <PackageReference Update="NSubstitute" Version="6.2.0" />
   </ItemGroup>
 </Project>

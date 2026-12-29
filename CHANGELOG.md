@@ -5,6 +5,24 @@ published releases are identified by package and release date below.
 
 ## Unreleased
 
+## 0.6.0 - 2026.12.29
+
+### Added
+
+- Persist runs, step outputs and logs in PostgreSQL with `Patware.Pipeline.Persistence.PostgreSql` and `options.UsePostgreSql(connectionString)`. The package includes its own EF Core migrations.
+- Use PostgreSQL with the built-in worker or chain `.UseHangfire()` to store jobs in the same database under the separate `hangfire` schema.
+- Try all six storage and processor combinations in AspireApp1. The sample includes dashboard links, DbGate for both databases and two integration tests per combination.
+
+### Changed
+
+- Select storage and processing in Pipeline.Web with `Pipeline__Storage` and `Pipeline__Processor`. The defaults are SQL Server and the built-in worker. Set `Pipeline__Processor=Hangfire` to retain the previous sample behavior.
+- Update Microsoft EF Core packages and local tooling to 10.0.15.
+
+### Compatibility
+
+- Existing SQL Server registrations and migration history are unchanged. Selecting PostgreSQL initializes a separate store. It does not copy SQL Server history, pending jobs or in-flight workflows.
+- Custom processors that switch on `PipelinePersistenceKind` should handle the new `PostgreSql` value.
+
 ## 0.5.0 - 2026.12.17
 
 ### Added

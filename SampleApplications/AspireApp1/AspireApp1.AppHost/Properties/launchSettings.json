@@ -13,6 +13,87 @@
         "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22265"
       }
     },
+    "InMemory": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspireapp1.dev.localhost:17157;http://aspireapp1.dev.localhost:15005",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "Pipeline__Storage": "InMemory",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21212",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22265"
+      }
+    },
+    "InMemoryHangfire": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspireapp1.dev.localhost:17157;http://aspireapp1.dev.localhost:15005",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "Pipeline__Storage": "InMemory",
+        "Pipeline__Processor": "Hangfire",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21212",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22265"
+      }
+    },
+    "PostgreSql": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspireapp1.dev.localhost:17157;http://aspireapp1.dev.localhost:15005",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "Pipeline__Storage": "PostgreSql",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21212",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22265"
+      }
+    },
+    "PostgreSqlHangfire": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspireapp1.dev.localhost:17157;http://aspireapp1.dev.localhost:15005",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "Pipeline__Storage": "PostgreSql",
+        "Pipeline__Processor": "Hangfire",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21212",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22265"
+      }
+    },
+    "SqlServer": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspireapp1.dev.localhost:17157;http://aspireapp1.dev.localhost:15005",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "Pipeline__Storage": "SqlServer",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21212",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22265"
+      }
+    },
+    "SqlServerHangfire": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspireapp1.dev.localhost:17157;http://aspireapp1.dev.localhost:15005",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "Pipeline__Storage": "SqlServer",
+        "Pipeline__Processor": "Hangfire",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21212",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22265"
+      }
+    },
     "http": {
       "commandName": "Project",
       "dotnetRunMessages": true,
